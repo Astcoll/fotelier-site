@@ -545,19 +545,20 @@ main{position:relative}
 .exif{margin:48px 0 0;padding:12px 14px;background:#F4F1EA;color:#0A0A09;font-size:11px;letter-spacing:.04em;white-space:normal;text-align:center}
 .exif+.note{margin-top:12px;font-size:15px;color:var(--tx);text-align:center}
 .io .typed:not(.in){clip-path:none}
-/* Collages: the six layouts swipe sideways; the 16-photo sheet below converges as you scroll */
-.rack{--h:min(84vw,46svh,360px)}
-.rack .cols{display:flex;align-items:flex-end;gap:14px;margin:0 calc(var(--gut) * -1);padding:24px var(--gut) 8px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gut);scrollbar-width:none}
-.rack .cols::-webkit-scrollbar{display:none}
-.rack .col{flex:none;width:min-content;scroll-snap-align:start}
-.rack .cv{height:var(--h)}
-.rack .c2 .cv,.rack .c5 .cv{width:calc(var(--h) * .8)}.rack .c3 .cv{width:calc(var(--h) * .5625)}.rack .c4 .cv,.rack .c6 .cv,.rack .c9 .cv{width:var(--h)}
-.c16{display:block;margin-top:48px}
+/* Collages: the six layouts sit two to a row (main's phone grid); each photo flies in from its side like the 16-photo sheet */
+.rack .cv>span{--dx:-36px;--rot:-6deg}
+.rack .cv>span:nth-child(even){--dx:36px;--rot:6deg}
+.rack .c3 .cv>span:nth-child(2),.rack .c5 .cv>span:first-child{--dx:0px;--rot:0deg}
+.rack .c5 .cv>span:nth-child(odd):not(:first-child){--dx:36px;--rot:6deg}
+.rack .c5 .cv>span:nth-child(even){--dx:-36px;--rot:-6deg}
+.rack .c6 .cv>span:nth-child(3n+1),.rack .c9 .cv>span:nth-child(3n+1){--dx:-48px;--rot:-6deg}
+.rack .c6 .cv>span:nth-child(3n+2),.rack .c9 .cv>span:nth-child(3n+2){--dx:0px;--rot:0deg}
+.rack .c6 .cv>span:nth-child(3n),.rack .c9 .cv>span:nth-child(3n){--dx:48px;--rot:6deg}
+.c16{display:block}
 /* Fallback without animation-timeline: JS adds .in once, one-shot transitions */
 .io .rack .rv{opacity:1;transform:none;transition:none}
 .io .rack .cv>span{transition:opacity .5s,transform .7s cubic-bezier(.2,.75,.25,1)}
-.io .rack .cv>span:not(.in){opacity:0;transform:translate(10px,36px) rotate(3deg) scale(.92)}
-.io .rack .cv>span:nth-child(even):not(.in){transform:translate(-10px,42px) rotate(-3deg) scale(.92)}
+.io .rack .cv>span:not(.in){opacity:0;transform:translate(var(--dx),120px) rotate(var(--rot))}
 .io .rack .cv>span:nth-child(2){transition-delay:0.04s}
 .io .rack .cv>span:nth-child(3){transition-delay:0.08s}
 .io .rack .cv>span:nth-child(4){transition-delay:0.12s}
@@ -571,12 +572,6 @@ main{position:relative}
 }
 
 @keyframes pup{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
-@keyframes ta{0%{opacity:0;transform:translate(-14px,36px) rotate(-4deg) scale(.92)}45%{opacity:1}100%{opacity:1;transform:none}}
-@keyframes tb{0%{opacity:0;transform:translate(12px,42px) rotate(3deg) scale(.92)}45%{opacity:1}100%{opacity:1;transform:none}}
-@keyframes tc{0%{opacity:0;transform:translate(-8px,48px) rotate(2deg) scale(.92)}45%{opacity:1}100%{opacity:1;transform:none}}
-@keyframes td{0%{opacity:0;transform:translate(16px,30px) rotate(-3deg) scale(.92)}45%{opacity:1}100%{opacity:1;transform:none}}
-@keyframes ts{from{translate:44px -6px;rotate:2deg;scale:.94}}
-@keyframes ts2{from{translate:36px 10px;rotate:-2deg;scale:.94}}
 @keyframes hdim{0%,100%{opacity:.6}40%,60%{opacity:0}}
 @keyframes hnum{0%,30%,70%,100%{opacity:0}42%,58%{opacity:1}}
 @keyframes plooks{0%,11.67%{filter:sepia(0) grayscale(0) saturate(1) contrast(1) brightness(1) hue-rotate(0deg)}17.67%,29.33%{filter:sepia(.42) grayscale(0) saturate(1.18) contrast(1.04) brightness(1.01) hue-rotate(-4deg)}35.33%,47%{filter:sepia(0) grayscale(1) saturate(1) contrast(1.2) brightness(1) hue-rotate(0deg)}53%,64.67%{filter:sepia(.06) grayscale(0) saturate(.6) contrast(.72) brightness(1.1) hue-rotate(0deg)}70.67%,82.33%{filter:sepia(0) grayscale(0) saturate(1.8) contrast(1.22) brightness(.97) hue-rotate(0deg)}88.33%,100%{filter:sepia(.35) grayscale(0) saturate(.85) contrast(1.05) brightness(1.02) hue-rotate(175deg)}}
@@ -623,22 +618,8 @@ main{position:relative}
 .s4 .easel .ph{animation:peasel linear both}
 .s4 .crl{animation:pcrl linear both}
 .s4 .easel .ph,.s4 .crl{animation-timeline:--t4;animation-range:entry 90% exit 10%}
-/* Collages: strip tiles assemble as the strip rises and again as each layout is swiped in */
-.rack .cols{view-timeline:--rk}
-.rack .col{view-timeline:--cd inline}
-.rack .cv>span{animation:ta cubic-bezier(.25,.45,.3,1) both,ts cubic-bezier(.25,.45,.3,1) both;animation-timeline:--rk,--cd}
-.rack .cv>span:nth-child(4n+2){animation-name:tb,ts2}
-.rack .cv>span:nth-child(4n+3){animation-name:tc,ts}
-.rack .cv>span:nth-child(4n){animation-name:td,ts2}
-.rack .cv>span:nth-child(1){animation-range:entry 30% cover 50%,entry 0% entry 100%}
-.rack .cv>span:nth-child(2){animation-range:entry 34% cover 51%,entry 3% entry 100%}
-.rack .cv>span:nth-child(3){animation-range:entry 38% cover 52%,entry 6% entry 100%}
-.rack .cv>span:nth-child(4){animation-range:entry 42% cover 53%,entry 9% entry 100%}
-.rack .cv>span:nth-child(5){animation-range:entry 46% cover 54%,entry 12% entry 100%}
-.rack .cv>span:nth-child(6){animation-range:entry 50% cover 55%,entry 15% entry 100%}
-.rack .cv>span:nth-child(7){animation-range:entry 54% cover 56%,entry 18% entry 100%}
-.rack .cv>span:nth-child(8){animation-range:entry 58% cover 57%,entry 21% entry 100%}
-.rack .cv>span:nth-child(9){animation-range:entry 62% cover 58%,entry 24% entry 100%}
+/* The six layouts: the same converge, photo by photo */
+.rack .cv>span{animation:fly linear both;animation-timeline:view();animation-range:entry 0% cover 40%}
 /* The 16-photo sheet: the original converge, each photo flies in and merges into the grid */
 .c16 .fl{animation:fly linear both;animation-timeline:view();animation-range:entry 0% cover 40%}
 }
