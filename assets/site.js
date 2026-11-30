@@ -1,4 +1,4 @@
-/* fotelier.app: The Developing Room. No libraries, no storage, no scroll listeners.
+/* fotelier.app: The Developing Room. No libraries, no storage, no per-frame scroll listeners (one scrollend).
    CSS does the scroll-driven motion; this file adds look jumps, keys, hold-to-compare, the loupe,
    and a small --p fallback for browsers without animation-timeline. */
 (function () {
@@ -28,9 +28,11 @@
   var stepIdx = function (p, at) { var i = 0; while (i < at.length && p >= at[i]) i++; return i; };
   var setAttr = function (el, k, v) { if (el && el.getAttribute(k) !== String(v)) el.setAttribute(k, v); };
   // Scene progress over `contain 0%` to `contain 100%`, i.e. while the stage is pinned.
+  // A scene no taller than its stage (the door) is not pinned: progress runs over `entry 0%` to `entry 100%`.
   var geo = function (el) {
     var r = el.getBoundingClientRect(), range = el.offsetHeight - el.firstElementChild.offsetHeight;
-    return { top: r.top + W.pageYOffset, range: range, p: range > 0 ? clamp(-r.top / range, 0, 1) : 0 };
+    return { top: r.top + W.pageYOffset, range: range,
+      p: range > 0 ? clamp(-r.top / range, 0, 1) : el.offsetHeight ? clamp(1 - r.top / Math.min(el.offsetHeight, W.innerHeight), 0, 1) : 0 };
   };
 
   /* ---------- Fallback: one rAF loop sets --p on live scenes (all reads, then all writes) ---------- */
@@ -65,7 +67,8 @@
           write(e.target, e.boundingClientRect.top > 0 ? 0 : 1);
         }
       });
-      if (live.length && !loop) { lastY = -1; loop = raf(tick); }
+      lastY = -1; // a scene that just came into view needs its first write even if the page has not moved since
+      if (live.length && !loop) loop = raf(tick);
     });
     scenes.forEach(function (el) { io.observe(el); });
   }
@@ -323,30 +326,43 @@
   var room = d.querySelector('.room'), rail = d.querySelector('.rail'), hint = d.querySelector('.hint span');
   var rooms = $$('[data-room]'), railLinks = rail ? $$('a', rail) : [];
   var hintT = 0, lastHint = '';
+  function showRoom(el) {
+    var t = el.getAttribute('data-room');
+    if (room && room.textContent !== t) room.textContent = t;
+    var at = el.getAttribute('data-amb') || t.slice(0, 2); // data-amb: the room's own light where its number differs
+    if (root.getAttribute('data-at') !== at) root.setAttribute('data-at', at);
+    if (hint && lastHint !== (el.getAttribute('data-hint') || '')) {
+      lastHint = el.getAttribute('data-hint') || '';
+      hint.textContent = el.getAttribute('data-hint') || '';
+      hint.parentNode.classList.add('show');
+      clearTimeout(hintT); hintT = setTimeout(function () { hint.parentNode.classList.remove('show'); }, 5200);
+    }
+    railLinks.forEach(function (a) { a.classList.toggle('now', a.getAttribute('data-to') === t); });
+  }
   if (W.IntersectionObserver) {
     var rio = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        var t = e.target.getAttribute('data-room');
-        if (room && room.textContent !== t) room.textContent = t;
-        if (root.getAttribute('data-at') !== t.slice(0, 2)) root.setAttribute('data-at', t.slice(0, 2));
-        if (hint && lastHint !== (e.target.getAttribute('data-hint') || '')) {
-          lastHint = e.target.getAttribute('data-hint') || '';
-          hint.textContent = e.target.getAttribute('data-hint') || '';
-          hint.parentNode.classList.add('show');
-          clearTimeout(hintT); hintT = setTimeout(function () { hint.parentNode.classList.remove('show'); }, 5200);
-        }
-        railLinks.forEach(function (a) { a.classList.toggle('now', a.getAttribute('data-to') === t); });
-      });
+      es.forEach(function (e) { if (e.isIntersecting) showRoom(e.target); });
     }, { rootMargin: '-50% 0px -50% 0px' });
     rooms.forEach(function (el) { rio.observe(el); });
   }
+  // Several anchor jumps inside one frame can leave the observer on a room passed on the way.
+  // Once the scroll settles (or the hash changes), read the room under the middle line once.
+  function settleRoom() {
+    var mid = W.innerHeight / 2;
+    for (var i = 0; i < rooms.length; i++) {
+      var r = rooms[i].getBoundingClientRect();
+      if (r.height && r.top <= mid && r.bottom > mid) { showRoom(rooms[i]); return; }
+    }
+  }
+  W.addEventListener('scrollend', settleRoom);
+  W.addEventListener('hashchange', function () { raf(settleRoom); });
   // Rail nodes sit where each room starts in the page's scroll, so the playhead meets them on arrival.
+  // Each node follows its own link target: rooms hidden at this width (Looks, Tray) have no node.
   var placeQ = 0;
   function placeRail() {
     placeQ = 0;
     var H = root.scrollHeight - W.innerHeight;
-    var tops = rooms.map(function (el) { return el.getBoundingClientRect().top + W.pageYOffset; });
+    var tops = railLinks.map(function (a) { var el = d.querySelector(a.getAttribute('href')); return el ? el.getBoundingClientRect().top + W.pageYOffset : 0; });
     railLinks.forEach(function (a, i) { a.style.top = (H > 0 ? clamp(tops[i] / H, 0, 1) * 100 : 0).toFixed(2) + '%'; });
     printEdge();
   }
