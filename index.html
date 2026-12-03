@@ -52,16 +52,31 @@
 
 <div class="lead dsk" aria-hidden="true"><span>02 · Demo</span></div>
 
-<section id="demo" class="scn s9" data-room="02 Demo" data-hint="Scroll to develop">
-<div class="stg">
-<div class="fill">
-<figure class="demo">
-<div class="dmr dm-o"><p class="mono lg dmc">Original</p><div class="dmg"><div class="dmx"><div class="dmb"><img src="/assets/img/demo/demo-1-orig.webp" width="1100" height="734" alt="Coastal hillside buildings, original" loading="lazy" decoding="async"></div></div><div class="dmx"><div class="dmb"><img src="/assets/img/demo/demo-2-orig.webp" width="1100" height="732" alt="Yellow taxis on a city street, original" loading="lazy" decoding="async"></div></div><div class="dmx"><div class="dmb"><img src="/assets/img/demo/demo-3-orig.webp" width="1100" height="734" alt="Golden Gate Bridge tower, original" loading="lazy" decoding="async"></div></div></div></div>
-<div class="dmr dm-l"><p class="mono lg dmc">Look</p><div class="dmg"><div class="dmx"><div class="dmb"><img src="/assets/img/demo/demo-1-look.webp" width="1100" height="734" alt="Coastal hillside buildings with the demo Warm look" loading="lazy" decoding="async"></div></div><div class="dmx"><div class="dmb"><img src="/assets/img/demo/demo-2-look.webp" width="1100" height="732" alt="Yellow taxis on a city street with the demo Warm look" loading="lazy" decoding="async"></div></div><div class="dmx"><div class="dmb"><img src="/assets/img/demo/demo-3-look.webp" width="1100" height="734" alt="Golden Gate Bridge tower with the demo Warm look" loading="lazy" decoding="async"></div></div></div></div>
-<div class="dmr dm-f"><p class="mono lg dmc">Frame</p><div class="dmg"><div class="dmx"><div class="dmb"><img src="/assets/img/demo/demo-1-look.webp" width="1100" height="734" alt="Coastal hillside buildings with the demo Warm look and a white print frame" loading="lazy" decoding="async"></div></div><div class="dmx"><div class="dmb"><img src="/assets/img/demo/demo-2-look.webp" width="1100" height="732" alt="Yellow taxis on a city street with the demo Warm look and a white print frame" loading="lazy" decoding="async"></div></div><div class="dmx"><div class="dmb"><img src="/assets/img/demo/demo-3-look.webp" width="1100" height="734" alt="Golden Gate Bridge tower with the demo Warm look and a white print frame" loading="lazy" decoding="async"></div></div></div></div>
-<figcaption class="mono">Demo photos · the same edit across all three</figcaption>
-</figure>
-</div>
+<section id="demo" aria-labelledby="demo-title" data-room="02 Demo" data-hint="Choose a print stage">
+<div class="print-preview">
+  <div class="print-controls">
+    <h2 id="demo-title">Develop a print.</h2>
+    <fieldset>
+      <legend class="sr">Preview stage</legend>
+      <label><input type="radio" name="print-stage" value="original" checked><span>Original</span></label>
+      <label><input type="radio" name="print-stage" value="film"><span>Film look</span></label>
+      <label><input type="radio" name="print-stage" value="frame"><span>Frame</span></label>
+    </fieldset>
+    <a class="print-invite" href="#invite">Join the free iPhone beta <span aria-hidden="true">→</span></a>
+  </div>
+  <figure class="print-proof">
+    <div class="print-board">
+      <div class="print-paper">
+        <img class="print-original" src="/assets/img/demo/demo-1-orig.webp" width="1100" height="734" alt="Colorful hillside buildings above the sea" loading="lazy" decoding="async">
+        <img class="print-film" src="/assets/img/demo/demo-1-look.webp" width="1100" height="734" alt="The same coastal hillside with Fotelier’s demo Warm look" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <figcaption class="mono">
+      <span class="proof-original">Original photograph</span>
+      <span class="proof-film">Warm film look</span>
+      <span class="proof-frame">Warm film look · White print, 4:5</span>
+    </figcaption>
+  </figure>
 </div>
 </section>
 

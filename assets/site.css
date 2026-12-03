@@ -229,20 +229,84 @@ h2.display{font-size:clamp(2.5rem,.829rem + 6.857vw,7rem);line-height:.95;letter
 .lead::before{content:"";position:absolute;left:50%;top:0;bottom:28px;width:1px;background:var(--ac);transform-origin:top}
 .lead span{font:400 11px/1 var(--fm);letter-spacing:.14em;text-transform:uppercase;color:var(--t2)}
 
-/* 2 Demo (desktop): the same three photos as originals, with one look, then in a white print frame.
-   Static here (reduced motion, short screens): three rows. Pinned below: the rows stack and scroll develops them.
-   The frame is the app's White print (src/lib/frame.ts): a #FFFFFF 4:5 canvas, the photo fitted at scale 0.8, centred.
-   Phones keep Looks and Tray instead; desktop hides them. Leads carry both numberings (.mob phones, .dsk desktop). */
+/* The desktop print preview uses native radios for mouse and keyboard selection. */
 #demo,.lead.dsk,.lead .dsk{display:none}
-.demo{width:min(1200px,100%);margin:0 auto;display:grid;gap:clamp(18px,3svh,32px)}
-.demo figcaption{text-align:center;font-size:12px;letter-spacing:.05em}
-.dmc{margin:0 0 10px;text-align:center;color:var(--tx)}
-.dmg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.dmx{display:flex;align-items:center;justify-content:center;aspect-ratio:3/2}
-.dmb{width:100%;aspect-ratio:3/2;overflow:hidden}
-.dmb img{display:block;width:100%;height:100%;object-fit:cover}
-.dm-f .dmx{aspect-ratio:4/5;background:#FFFFFF}
-.dm-f .dmb{width:80%}
+.print-preview {
+  width:min(1240px,100%);
+  min-height:100svh;
+  margin:auto;
+  padding:86px clamp(32px,5vw,80px) 64px;
+  display:grid;
+  grid-template-columns:minmax(210px,.78fr) minmax(0,1.8fr);
+  align-items:center;
+  gap:clamp(28px,5vw,84px);
+}
+.print-controls h2 {
+  max-width:8ch;
+  font-size:clamp(48px,5.4vw,84px);
+  line-height:.95;
+  letter-spacing:-.055em;
+}
+.print-controls fieldset {
+  min-width:0;
+  margin:32px 0 20px;
+  padding:0;
+  border:0;
+  border-top:1px solid var(--hl);
+}
+.print-controls label {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:12px 8px;
+  border-bottom:1px solid var(--hl);
+  font:500 clamp(18px,1.5vw,23px)/1.35 var(--fd);
+  color:var(--t2);
+  cursor:pointer;
+}
+.print-controls input {
+  appearance:none;
+  flex:none;
+  margin:0;
+  width:14px;
+  height:14px;
+  border:1px solid currentColor;
+  border-radius:50%;
+  color:inherit;
+}
+.print-controls input:checked {background:var(--ac);border-color:var(--ac)}
+.print-controls label:hover,.print-controls input:checked + span {color:var(--tx)}
+.print-controls label:has(:focus-visible) {outline:2px solid var(--tx);outline-offset:2px}
+.print-invite {display:inline-block;padding:10px 0;font-size:15px;text-underline-offset:5px}
+.print-proof {min-width:0;margin:0}
+.print-board {
+  display:grid;
+  place-items:center;
+  container-type:size;
+  height:clamp(300px,62svh,640px);
+  background:#191917;
+  border:1px solid var(--hl);
+}
+.print-paper {width:min(89cqw,130cqh)}
+.print-paper img {display:block;width:100%;height:auto}
+.print-proof figcaption {margin-top:12px;font-size:11px;letter-spacing:.08em}
+.print-paper .print-film,.proof-film,.proof-frame {display:none}
+.print-preview:has(input[value="film"]:checked, input[value="frame"]:checked) :is(.print-original,.proof-original) {display:none}
+.print-preview:has(input[value="film"]:checked, input[value="frame"]:checked) .print-film {display:block}
+.print-preview:has(input[value="film"]:checked) .proof-film,
+.print-preview:has(input[value="frame"]:checked) .proof-frame {display:inline}
+/* The app's White print is a centred photo at 80% width on a white 4:5 canvas. */
+.print-preview:has(input[value="frame"]:checked) .print-paper {
+  display:grid;
+  place-items:center;
+  width:min(89cqw,70cqh);
+  aspect-ratio:4/5;
+  background:white;
+  box-shadow:0 8px 22px #0005;
+}
+.print-preview:has(input[value="frame"]:checked) .print-film {width:80%}
+@media (min-width:1100px) {.print-preview {padding-left:max(100px,6vw)}}
+@media (forced-colors:active) {.print-controls input {appearance:auto}}
 @media (min-width:768px){
 #demo{display:block}.lead.dsk{display:flex}.lead .dsk{display:inline}
 #looks,#tray,.lead.mob,.lead .mob{display:none}
@@ -394,18 +458,12 @@ main{position:relative}
 @keyframes roll10{to{transform:translateY(-90.9091%)}}
 @keyframes roll6{to{transform:translateY(-85.7143%)}}
 @keyframes roll7{to{transform:translateY(-85.7143%)}}
-@keyframes dmlook{0%,12%{opacity:0}50%,100%{opacity:1}}
-@keyframes dmcard{0%,62%{opacity:0}88%,100%{opacity:1}}
-@keyframes dmshrink{0%,62%{transform:none}88%,100%{transform:scale(.8)}}
-@keyframes dmc0{0%,12%{opacity:1}20%,100%{opacity:0}}
-@keyframes dmc1{0%,12%{opacity:0}20%,62%{opacity:1}70%,100%{opacity:0}}
-@keyframes dmc2{0%,62%{opacity:0}70%,100%{opacity:1}}
 @keyframes fly{from{opacity:0;transform:translate(var(--dx),120px) rotate(var(--rot))}to{opacity:1;transform:none}}
 
 @supports (animation-timeline:view()){
 @media (min-width:768px){
 @media (prefers-reduced-motion:no-preference) and (min-height:520px){
-.s1{height:120svh}.s2{height:280svh}.s3{height:400svh}.s4{height:160svh}.s7{height:240svh}.s9{height:300svh}
+.s1{height:120svh}.s2{height:280svh}.s3{height:400svh}.s4{height:160svh}.s7{height:240svh}
 .scn>.stg{position:sticky;top:0;height:100svh;overflow:clip;padding-top:72px;padding-bottom:24px}
 .fill{flex:1 1 0;min-height:0;container-type:size}
 .tray{width:min(1200px,100%,120cqh)}
@@ -420,13 +478,13 @@ main{position:relative}
 .s3 .strip li:nth-child(6)::before{animation:mk5 linear both;animation-timeline:--t3;animation-range:contain 0% contain 100%}
 .line{overflow:visible;scroll-snap-type:none;width:max-content;background-attachment:scroll;--ph:min(440px,100cqh - 70px)}
 .scn>.stg::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--ac);transform-origin:left;animation:bar linear both;animation-range:contain 0% contain 100%}
-.s1>.stg::after{animation-timeline:--t1}.s2>.stg::after{animation-timeline:--t2}.s3>.stg::after{animation-timeline:--t3}.s4>.stg::after{animation-timeline:--t4}.s7>.stg::after{animation-timeline:--t7}.s8>.stg::after{animation-timeline:--t8;animation-range:entry 0% entry 100%}.s9>.stg::after{animation-timeline:--t9}
+.s1>.stg::after{animation-timeline:--t1}.s2>.stg::after{animation-timeline:--t2}.s3>.stg::after{animation-timeline:--t3}.s4>.stg::after{animation-timeline:--t4}.s7>.stg::after{animation-timeline:--t7}.s8>.stg::after{animation-timeline:--t8;animation-range:entry 0% entry 100%}
 .s1 .hprint img{animation:develop linear both;animation-timeline:--t1;animation-range:contain 0% contain 75%}
 .s2 .tray{animation:agitate linear both;animation-timeline:--t2;animation-range:contain 0% contain 100%}
 .s7 .line{animation:pull linear both;animation-timeline:--t7;animation-range:contain 0% contain 100%}
 .s7 .hang{animation:sway linear both;animation-timeline:--t7;animation-range:contain 0% contain 100%}
 .s7 .hang:nth-child(even){animation-direction:reverse}
-.s1{view-timeline:--t1}.s2{view-timeline:--t2}.s3{view-timeline:--t3}.s4{view-timeline:--t4}.s7{view-timeline:--t7}.s8{view-timeline:--t8}.s9{view-timeline:--t9}
+.s1{view-timeline:--t1}.s2{view-timeline:--t2}.s3{view-timeline:--t3}.s4{view-timeline:--t4}.s7{view-timeline:--t7}.s8{view-timeline:--t8}
 .s1 .wm{animation:wid linear both;animation-timeline:--t1;animation-range:contain 0% contain 80%}
 .s1 .halo{animation:glow linear both;animation-timeline:--t1;animation-range:contain 0% contain 90%}
 .s2 .paper{animation:dev linear both;animation-timeline:--t2;animation-range:contain 0% contain 70%}
@@ -436,16 +494,6 @@ main{position:relative}
 .s4 .easel .ph{animation:easel linear both;animation-timeline:--t4;animation-range:contain 0% contain 100%}
 .s4 .crl{animation:crlab linear both;animation-timeline:--t4;animation-range:contain 0% contain 100%}
 .s8 .door{animation:shut linear both;animation-timeline:--t8;animation-range:entry 0% entry 100%}
-/* Demo: rows stacked in one 4:5 cell per photo; original underneath, look over it, the white canvas behind both */
-.demo{width:min(1200px,100%,240cqh - 120px);gap:10px}
-.dmr{grid-area:1/1;position:relative;z-index:1}.dm-l{z-index:2}.dm-f{z-index:0}
-.dmx,.dm-f .dmx{aspect-ratio:4/5}
-.dm-f .dmb{opacity:0}
-.dm-l img{animation:dmlook linear both}
-.dm-f .dmx{animation:dmcard linear both}
-.dm-o .dmb,.dm-l .dmb{width:100%;animation:dmshrink linear both}
-.dm-o .dmc{animation:dmc0 linear both}.dm-l .dmc{animation:dmc1 linear both}.dm-f .dmc{animation:dmc2 linear both}
-.dm-l img,.dm-f .dmx,.dm-o .dmb,.dm-l .dmb,.dm-o .dmc,.dm-l .dmc,.dm-f .dmc{animation-timeline:--t9;animation-range:contain 0% contain 100%}
 }
 @media (prefers-reduced-motion:no-preference) and (min-width:1000px) and (min-height:520px){.tray{width:min(1200px,100%,460cqh)}}
 .tmr{display:inline}
@@ -467,7 +515,7 @@ main{position:relative}
 } /* Desktop scroll-driven animations */
 
 /* ---------- JS fallback (no animation-timeline): .fb pins and reads --p (0-1) per scene ---------- */
-.fb .s1{height:120svh}.fb .s2{height:280svh}.fb .s3{height:400svh}.fb .s4{height:160svh}.fb .s7{height:240svh}.fb .s9{height:300svh}
+.fb .s1{height:120svh}.fb .s2{height:280svh}.fb .s3{height:400svh}.fb .s4{height:160svh}.fb .s7{height:240svh}
 .fb .scn>.stg{position:sticky;top:0;height:100svh;overflow:hidden;overflow:clip;padding-top:72px;padding-bottom:24px}
 .fb .fill{flex:1 1 0;min-height:0;container-type:size}
 .fb .tray{width:min(1200px,100%,120cqh)}
@@ -486,16 +534,6 @@ main{position:relative}
 .fb .scn>.stg::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--ac);transform-origin:left;transform:scaleX(var(--p,0))}
 .fb .s1 .hprint img{opacity:1}
 .fb .s8 .door{transform:scaleX(var(--p,1))}
-.fb .demo{width:min(1200px,100%,240cqh - 120px);gap:10px}
-.fb .dmr{grid-area:1/1;position:relative;z-index:1}.fb .dm-l{z-index:2}.fb .dm-f{z-index:0}
-.fb .dmx,.fb .dm-f .dmx{aspect-ratio:4/5}
-.fb .dm-f .dmb{opacity:0}
-.fb .dm-l img{opacity:clamp(0, (var(--p,0) - .12) / .38, 1)}
-.fb .dm-f .dmx{opacity:clamp(0, (var(--p,0) - .62) / .26, 1)}
-.fb .dm-o .dmb,.fb .dm-l .dmb{width:100%;transform:scale(calc(1 - .2 * clamp(0, (var(--p,0) - .62) / .26, 1)))}
-.fb .dm-o .dmc{opacity:calc(1 - clamp(0, (var(--p,0) - .12) / .08, 1))}
-.fb .dm-l .dmc{opacity:min(clamp(0, (var(--p,0) - .12) / .08, 1), 1 - clamp(0, (var(--p,0) - .62) / .08, 1))}
-.fb .dm-f .dmc{opacity:clamp(0, (var(--p,0) - .62) / .08, 1)}
 /* Entry fallback (.io): JS adds .in when an element comes into view */
 .io .rv,.io .fl{transition:opacity .7s,transform .7s}
 .io .rv:not(.in){opacity:0;transform:translateY(40px)}
