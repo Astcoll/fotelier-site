@@ -303,10 +303,11 @@ h2.display{font-size:clamp(2.5rem,.829rem + 6.857vw,7rem);line-height:.95;letter
 @media (min-width:768px){
 #demo{display:block}.lead.dsk{display:flex}.lead .dsk{display:inline}
 #looks,#tray,.lead.mob,.lead .mob{display:none}
-/* Six assembled layouts on the horizontal rack, followed by the full contact sheet. */
+/* Seven layouts share the desktop rack. The contact sheet is the final print. */
 #sheet{padding-top:48px;padding-bottom:48px}
 #sheet .sub{margin-bottom:28px}
 #sheet .cols {
+  --print-height:clamp(180px,40svh,360px);
   display:flex;
   gap:clamp(14px,2vw,28px);
   margin:0 auto 32px;
@@ -317,11 +318,78 @@ h2.display{font-size:clamp(2.5rem,.829rem + 6.857vw,7rem);line-height:.95;letter
   overscroll-behavior-x:contain;
 }
 #sheet .col {flex:none;width:min-content;scroll-snap-align:start}
-#sheet .cv {height:clamp(180px,40svh,360px);width:auto}
+#sheet .cv {height:var(--print-height);width:auto}
 #sheet .col figcaption {white-space:nowrap}
 #sheet .cols:hover .col:not(:hover) .cv {filter:none}
 #sheet .cols:has(.col:hover) .col:not(:hover) .cv {filter:brightness(.5)}
-#sheet .sheet{width:min(100%,100svh - 140px);margin:0 auto}
+#sheet .c16 {display:block}
+#sheet .sheet {
+  width:var(--print-height);
+  height:var(--print-height);
+  grid-template-rows:repeat(4,minmax(0,1fr));
+  gap:3px;
+  padding:6px;
+}
+#sheet .sheet .ph {aspect-ratio:auto}
+}
+
+
+/* Restore the contact sheet's two independent motions: page entry and sideways entry. */
+@media (min-width:768px) and (prefers-reduced-motion:no-preference){
+@keyframes ta{0%{opacity:0;transform:translate(-14px,36px) rotate(-4deg) scale(.92)}45%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes tb{0%{opacity:0;transform:translate(12px,42px) rotate(3deg) scale(.92)}45%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes tc{0%{opacity:0;transform:translate(-8px,48px) rotate(2deg) scale(.92)}45%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes td{0%{opacity:0;transform:translate(16px,30px) rotate(-3deg) scale(.92)}45%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes ts{from{translate:44px -6px;rotate:2deg;scale:.94}}
+@keyframes ts2{from{translate:36px 10px;rotate:-2deg;scale:.94}}
+@supports (animation-timeline:view()){
+/* Finish the assembly while the whole print is still visible on a desktop screen. */
+#sheet .cols{view-timeline:--rack-entry;view-timeline-inset:45% 0}
+#sheet .c16{view-timeline:--sheet-entry inline}
+.c16 .ph{
+  animation:ta cubic-bezier(.25,.45,.3,1) both,ts cubic-bezier(.25,.45,.3,1) both;
+  animation-timeline:--rack-entry,--sheet-entry;
+}
+.c16 .ph:nth-child(4n+2){animation-name:tb,ts2}
+.c16 .ph:nth-child(4n+3){animation-name:tc,ts}
+.c16 .ph:nth-child(4n){animation-name:td,ts2}
+.c16 .ph:nth-child(1){animation-range:entry 30% cover 50%,entry 0% entry 100%}
+.c16 .ph:nth-child(2){animation-range:entry 34% cover 51%,entry 3% entry 100%}
+.c16 .ph:nth-child(3){animation-range:entry 38% cover 52%,entry 6% entry 100%}
+.c16 .ph:nth-child(4){animation-range:entry 42% cover 53%,entry 9% entry 100%}
+.c16 .ph:nth-child(5){animation-range:entry 46% cover 54%,entry 12% entry 100%}
+.c16 .ph:nth-child(6){animation-range:entry 50% cover 55%,entry 15% entry 100%}
+.c16 .ph:nth-child(7){animation-range:entry 54% cover 56%,entry 18% entry 100%}
+.c16 .ph:nth-child(8){animation-range:entry 58% cover 57%,entry 21% entry 100%}
+.c16 .ph:nth-child(9){animation-range:entry 62% cover 58%,entry 24% entry 100%}
+.c16 .ph:nth-child(10){animation-range:entry 66% cover 59%,entry 27% entry 100%}
+.c16 .ph:nth-child(11){animation-range:entry 70% cover 60%,entry 30% entry 100%}
+.c16 .ph:nth-child(12){animation-range:entry 74% cover 61%,entry 33% entry 100%}
+.c16 .ph:nth-child(13){animation-range:entry 78% cover 62%,entry 36% entry 100%}
+.c16 .ph:nth-child(14){animation-range:entry 82% cover 63%,entry 39% entry 100%}
+.c16 .ph:nth-child(15){animation-range:entry 86% cover 64%,entry 42% entry 100%}
+.c16 .ph:nth-child(16){animation-range:entry 90% cover 65%,entry 45% entry 100%}
+}
+@supports not (animation-timeline:view()){
+.io .c16 .ph{transition:opacity .5s,transform .7s cubic-bezier(.2,.75,.25,1)}
+.io .c16 .ph:not(.in){opacity:0;transform:translate(10px,36px) rotate(3deg) scale(.92)}
+.io .c16 .ph:nth-child(even):not(.in){transform:translate(-10px,42px) rotate(-3deg) scale(.92)}
+.io .c16 .ph:nth-child(2){transition-delay:40ms}
+.io .c16 .ph:nth-child(3){transition-delay:80ms}
+.io .c16 .ph:nth-child(4){transition-delay:120ms}
+.io .c16 .ph:nth-child(5){transition-delay:160ms}
+.io .c16 .ph:nth-child(6){transition-delay:200ms}
+.io .c16 .ph:nth-child(7){transition-delay:240ms}
+.io .c16 .ph:nth-child(8){transition-delay:280ms}
+.io .c16 .ph:nth-child(9){transition-delay:320ms}
+.io .c16 .ph:nth-child(10){transition-delay:360ms}
+.io .c16 .ph:nth-child(11){transition-delay:400ms}
+.io .c16 .ph:nth-child(12){transition-delay:440ms}
+.io .c16 .ph:nth-child(13){transition-delay:480ms}
+.io .c16 .ph:nth-child(14){transition-delay:520ms}
+.io .c16 .ph:nth-child(15){transition-delay:560ms}
+.io .c16 .ph:nth-child(16){transition-delay:600ms}
+}
 }
 
 /* Beacons: a pulsing mark on what you can touch; gone once you have used it */

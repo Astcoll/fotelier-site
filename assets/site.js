@@ -90,7 +90,7 @@
     io2 = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io2.unobserve(e.target); } });
     }, { rootMargin: '0px 0px -8% 0px' });
-    $$('.rv,.typed,.fl,.rack .cv>span,.tray .print').forEach(function (el) { io2.observe(el); });
+    $$('.rv,.typed,.fl,.rack .cv>span,.c16 .ph,.tray .print').forEach(function (el) { io2.observe(el); });
   }
 
   /* ---------- Looks row: all six on screen; scroll lights them in turn, click or tap jumps ---------- */
