@@ -295,16 +295,9 @@ h2.display{font-size:clamp(2.5rem,.829rem + 6.857vw,7rem);line-height:.95;letter
 .print-preview:has(input[value="film"]:checked, input[value="frame"]:checked) .print-film {display:block}
 .print-preview:has(input[value="film"]:checked) .proof-film,
 .print-preview:has(input[value="frame"]:checked) .proof-frame {display:inline}
-/* The app's White print is a centred photo at 80% width on a white 4:5 canvas. */
 .print-preview:has(input[value="frame"]:checked) .print-paper {
-  display:grid;
-  place-items:center;
-  width:min(89cqw,70cqh);
-  aspect-ratio:4/5;
-  background:white;
-  box-shadow:0 8px 22px #0005;
+  outline:clamp(5px,1.2cqw,10px) solid white;
 }
-.print-preview:has(input[value="frame"]:checked) .print-film {width:80%}
 @media (min-width:1100px) {.print-preview {padding-left:max(100px,6vw)}}
 @media (forced-colors:active) {.print-controls input {appearance:auto}}
 @media (min-width:768px){
