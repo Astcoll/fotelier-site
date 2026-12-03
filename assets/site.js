@@ -1,4 +1,4 @@
-/* fotelier.app: The Developing Room. No libraries, no storage, no per-frame scroll listeners (one scrollend).
+/* fotelier.app: The Developing Room. No libraries or storage.
    CSS does the scroll-driven motion; this file adds look jumps, keys, hold-to-compare, the loupe,
    and a small --p fallback for browsers without animation-timeline. */
 (function () {
@@ -34,6 +34,81 @@
     return { top: r.top + W.pageYOffset, range: range,
       p: range > 0 ? clamp(-r.top / range, 0, 1) : el.offsetHeight ? clamp(1 - r.top / Math.min(el.offsetHeight, W.innerHeight), 0, 1) : 0 };
   };
+
+  // The desktop collage strip and the page share one position while the stage is pinned.
+  (function () {
+    var section = d.getElementById('sheet');
+    if (!section || !section.querySelector('.layout-picker')) return;
+    var stage = section.querySelector('.sheet-stage');
+    var rack = section.querySelector('.cols');
+    var picker = section.querySelector('.layout-picker');
+    var cards = $$('figure', rack), buttons = $$('button', picker);
+    var stops = [], travel = 0, pinnedRack = false, frame = 0, current = -1, writtenLeft = 0;
+
+    function mark(left) {
+      var closest = 0;
+      stops.forEach(function (stop, index) {
+        if (Math.abs(stop - left) < Math.abs(stops[closest] - left)) closest = index;
+      });
+      if (current === closest) return;
+      current = closest;
+      buttons.forEach(function (button, index) {
+        button.setAttribute('aria-pressed', String(index === closest));
+        cards[index].classList.toggle('is-current', index === closest);
+      });
+    }
+    function followPage() {
+      frame = 0;
+      if (!pinnedRack) return;
+      var left = clamp(-section.getBoundingClientRect().top, 0, travel);
+      if (Math.abs(rack.scrollLeft - left) > .5) rack.scrollLeft = left;
+      writtenLeft = rack.scrollLeft;
+      mark(writtenLeft);
+    }
+    function queuePage() {
+      if (pinnedRack && !frame) frame = raf(followPage);
+    }
+    function measure() {
+      travel = rack.scrollWidth - rack.clientWidth;
+      stops = cards.map(function (card) {
+        return clamp(card.offsetLeft + (card.offsetWidth - rack.clientWidth) / 2, 0, travel);
+      });
+      section.style.setProperty('--rack-travel', travel + 'px');
+      pinnedRack = mqPin.matches && travel > 0 && stage.offsetHeight <= W.innerHeight + 1;
+      section.classList.toggle('sheet-pinned', pinnedRack);
+      if (pinnedRack) followPage(); else mark(rack.scrollLeft);
+    }
+    function jumpTo(left, behavior) {
+      W.scrollTo({top:W.scrollY + section.getBoundingClientRect().top + left, behavior:behavior});
+    }
+    picker.addEventListener('click', function (event) {
+      var index = buttons.indexOf(event.target);
+      if (index < 0) return;
+      var behavior = mqMo.matches ? 'smooth' : 'instant';
+      if (pinnedRack) jumpTo(stops[index], behavior);
+      else rack.scrollTo({left:stops[index], behavior:behavior});
+    });
+    rack.addEventListener('scroll', function () {
+      var left = rack.scrollLeft;
+      mark(left);
+      // A horizontal gesture or an arrow key should continue from the same layout on the next page scroll.
+      if (pinnedRack && Math.abs(left - writtenLeft) > 1) {
+        writtenLeft = left;
+        jumpTo(left, 'instant');
+      }
+    }, {passive:true});
+    section.classList.add('sheet-ready');
+    picker.hidden = false;
+    measure();
+    W.addEventListener('scroll', queuePage, {passive:true});
+    W.addEventListener('resize', measure);
+    listen(mqPin, measure);
+    if (W.ResizeObserver) {
+      var sizes = new ResizeObserver(measure);
+      sizes.observe(stage);
+      sizes.observe(rack);
+    }
+  })();
 
   /* ---------- Fallback: one rAF loop sets --p on live scenes (all reads, then all writes) ---------- */
   var scenes = $$('.scn'), live = [], loop = 0, lastY = -1, lastH = 0, io = null;

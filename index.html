@@ -194,11 +194,22 @@
 
 <div class="lead" aria-hidden="true"><span class="mob">07 · Sheet</span><span class="dsk">06 · Sheet</span></div>
 
-<section id="sheet" class="flow" aria-labelledby="s6h" data-room="06 Sheet" data-amb="07" data-hint="Scroll sideways to explore the collage layouts">
+<section id="sheet" class="flow" aria-labelledby="s6h" data-room="06 Sheet" data-amb="07" data-hint="Choose a photo count to explore the collages">
+<div class="sheet-stage">
 <h2 id="s6h" class="rv">Up to 16 on one contact sheet.</h2>
-<p class="sub rv">Pick a shape and a layout, then pinch and drag each photo into place.</p>
+<p class="sub rv">Explore seven layouts, from a pair of photos to a full contact sheet.</p>
+<fieldset class="layout-picker" hidden>
+<legend class="mono">Photos per collage</legend>
+<button type="button" data-count="2" aria-controls="collage-strip" aria-label="2 photos" aria-pressed="false">2</button>
+<button type="button" data-count="3" aria-controls="collage-strip" aria-label="3 photos" aria-pressed="false">3</button>
+<button type="button" data-count="4" aria-controls="collage-strip" aria-label="4 photos" aria-pressed="false">4</button>
+<button type="button" data-count="5" aria-controls="collage-strip" aria-label="5 photos" aria-pressed="false">5</button>
+<button type="button" data-count="6" aria-controls="collage-strip" aria-label="6 photos" aria-pressed="false">6</button>
+<button type="button" data-count="9" aria-controls="collage-strip" aria-label="9 photos" aria-pressed="false">9</button>
+<button type="button" data-count="16" aria-controls="collage-strip" aria-label="16 photos" aria-pressed="false">16</button>
+</fieldset>
 <div class="rack">
-<div class="cols" role="region" aria-label="Collage layouts" tabindex="0">
+<div id="collage-strip" class="cols" role="region" aria-label="Collage layouts" tabindex="0">
 <figure class="col c2 white" data-cur="2 up"><div class="cv" aria-hidden="true"><span><img src="/assets/img/stock/838-s.webp" width="520" height="347" alt="" loading="lazy" decoding="async" style="object-position:52% 55%"></span><span><img src="/assets/img/stock/822-s.webp" width="520" height="347" alt="" loading="lazy" decoding="async" style="object-position:47% 55%"></span></div><figcaption class="mono">2 photos · 4:5</figcaption></figure>
 <figure class="col c3 black" data-cur="3 up"><div class="cv" aria-hidden="true"><span><img src="/assets/img/stock/525-s.webp" width="520" height="347" alt="" loading="lazy" decoding="async" style="object-position:60% 60%"></span><span><img src="/assets/img/stock/499-s.webp" width="520" height="347" alt="" loading="lazy" decoding="async" style="object-position:50% 70%"></span><span><img src="/assets/img/stock/505-s.webp" width="520" height="346" alt="" loading="lazy" decoding="async" style="object-position:55% 60%"></span></div><figcaption class="mono">3 photos · 9:16</figcaption></figure>
 <figure class="col c4 white" data-cur="4 up"><div class="cv" aria-hidden="true"><span><img src="/assets/img/stock/429-s.webp" width="520" height="293" alt="" loading="lazy" decoding="async" style="object-position:55% 50%"></span><span><img src="/assets/img/stock/431-s.webp" width="520" height="347" alt="" loading="lazy" decoding="async" style="object-position:35% 50%"></span><span><img src="/assets/img/stock/823-s.webp" width="520" height="347" alt="" loading="lazy" decoding="async" style="object-position:50% 30%"></span><span><img src="/assets/img/stock/63-s.webp" width="520" height="293" alt="" loading="lazy" decoding="async" style="object-position:50% 50%"></span></div><figcaption class="mono">4 photos · 1:1</figcaption></figure>
@@ -226,6 +237,7 @@
 </div>
 <figcaption class="mono">16 photos · 1:1</figcaption>
 </figure>
+</div>
 </div>
 </div>
 </section>

@@ -334,8 +334,36 @@ h2.display{font-size:clamp(2.5rem,.829rem + 6.857vw,7rem);line-height:.95;letter
 }
 
 
+/* Centre each layout so its button has a distinct position, including both ends. */
+@media (min-width:768px){
+  #sheet {padding-block:0}
+  .sheet-stage {padding-block:64px 36px}
+  #sheet .sub {margin-bottom:18px}
+  .layout-picker {margin:0 0 14px;padding:0;border:0}
+  .layout-picker legend {padding:0;margin-bottom:5px}
+  .layout-picker button {
+    min-width:42px;min-height:38px;padding:6px 11px;
+    border:1px solid var(--hl);border-radius:4px;
+    background:var(--sf);color:var(--tx);font:500 15px var(--fm);cursor:pointer;
+  }
+  .layout-picker button:hover {border-color:var(--t2)}
+  .layout-picker button[aria-pressed="true"] {background:var(--tx);color:var(--bg)}
+  .sheet-ready .cols {position:relative}
+  #sheet.sheet-ready .cols {--gap:clamp(14px,2vw,28px);gap:var(--gap);margin-bottom:0;scroll-snap-type:none}
+  .sheet-ready .cols::before,.sheet-ready .cols::after {content:"";flex:none}
+  .sheet-ready .cols::before {width:max(0px,calc(50% - var(--print-height)*.4 - var(--gap)))}
+  .sheet-ready .cols::after {width:max(0px,calc(50% - var(--print-height)*.5 - var(--gap)))}
+  .sheet-ready .col figcaption {color:var(--t2)}
+  .sheet-ready .col.is-current figcaption {color:var(--tx)}
+  #sheet.sheet-pinned {height:calc(100svh + var(--rack-travel));view-timeline:--rack-entry}
+  .sheet-pinned .sheet-stage {position:sticky;top:0}
+  #sheet.sheet-pinned .cols {view-timeline-name:none}
+}
+@media (min-width:768px) and (min-height:520px) and (prefers-reduced-motion:no-preference){
+  .sheet-ready .sheet-stage {min-height:100svh;display:flex;flex-direction:column;justify-content:center}
+}
 /* Restore the contact sheet's two independent motions: page entry and sideways entry. */
-@media (min-width:768px) and (prefers-reduced-motion:no-preference){
+@media (min-width:768px) and (min-height:520px) and (prefers-reduced-motion:no-preference){
 @keyframes ta{0%{opacity:0;transform:translate(-14px,36px) rotate(-4deg) scale(.92)}45%{opacity:1}100%{opacity:1;transform:none}}
 @keyframes tb{0%{opacity:0;transform:translate(12px,42px) rotate(3deg) scale(.92)}45%{opacity:1}100%{opacity:1;transform:none}}
 @keyframes tc{0%{opacity:0;transform:translate(-8px,48px) rotate(2deg) scale(.92)}45%{opacity:1}100%{opacity:1;transform:none}}
