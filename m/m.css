@@ -541,6 +541,10 @@ main{position:relative}
 .hang{height:auto;width:min(80vw,calc(var(--ph) * var(--a)));scroll-snap-align:center;scroll-snap-stop:always}
 .line:hover .hang:not(:hover) img{filter:none}
 .hang:hover::after{opacity:0}
+/* Vertical travel pulls the native horizontal strip while the print stage stays in view. */
+.js .s7 {height:calc(100svh + 540vw)}
+.js .s7>.stg {position:sticky;top:0;min-height:100svh;padding-block:60px 20px}
+.js .s7 .line {scroll-snap-type:none}
 /* Camera info: shown as the strip it prints, with a readable line under it */
 .exif{margin:48px 0 0;padding:12px 14px;background:#F4F1EA;color:#0A0A09;font-size:11px;letter-spacing:.04em;white-space:normal;text-align:center}
 .exif+.note{margin-top:12px;font-size:15px;color:var(--tx);text-align:center}
@@ -586,7 +590,7 @@ main{position:relative}
 @supports (animation-timeline:view()){
 @media (max-width:767px) and (min-height:520px) and (prefers-reduced-motion:no-preference){
 /* Light reveals: a short rise as each block enters */
-.scn .hrow>*,.s4 h2,.s4 .crl-win,.scn .cap,.s7 .line,.rv,.dc>*,.invite>.mono,.invite>h2,.exif,.exif+.note{animation:pup linear both;animation-timeline:view();animation-range:entry 10% cover 30%}
+.scn .hrow>*,.s4 h2,.s4 .crl-win,.scn .cap,.rv,.dc>*,.invite>.mono,.invite>h2,.exif,.exif+.note{animation:pup linear both;animation-timeline:view();animation-range:entry 10% cover 30%}
 .rack .rv{animation:none}
 .lead{view-timeline:--ld}
 .lead::before{animation:grow linear both;animation-timeline:--ld;animation-range:entry 10% cover 55%}

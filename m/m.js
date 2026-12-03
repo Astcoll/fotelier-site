@@ -1,4 +1,4 @@
-/* fotelier.app: The Developing Room. No libraries, no storage, no scroll listeners.
+/* fotelier.app: The Developing Room. No libraries or storage.
    CSS does the scroll-driven motion; this file adds look jumps, keys, hold-to-compare, the loupe,
    and a small --p fallback for browsers without animation-timeline. */
 (function () {
@@ -32,6 +32,31 @@
     var r = el.getBoundingClientRect(), range = el.offsetHeight - el.firstElementChild.offsetHeight;
     return { top: r.top + W.pageYOffset, range: range, p: range > 0 ? clamp(-r.top / range, 0, 1) : 0 };
   };
+
+  // Keep the phone strip's native horizontal scrolling and centre-print highlighting.
+  var lineScene = d.getElementById('line');
+  var line = lineScene.querySelector('.line');
+  var lineFrame = 0;
+  function syncLine() {
+    lineFrame = 0;
+    if (!mqPhone.matches) return;
+    line.scrollLeft = geo(lineScene).p * (line.scrollWidth - line.clientWidth);
+  }
+  function queueLine() {
+    if (!lineFrame) lineFrame = raf(syncLine);
+  }
+  function trackLine() {
+    if (mqPhone.matches) {
+      W.addEventListener('scroll', queueLine, { passive: true });
+      W.addEventListener('resize', queueLine);
+      queueLine();
+    } else {
+      W.removeEventListener('scroll', queueLine);
+      W.removeEventListener('resize', queueLine);
+    }
+  }
+  listen(mqPhone, trackLine);
+  trackLine();
 
   /* ---------- Fallback: one rAF loop sets --p on live scenes (all reads, then all writes) ---------- */
   var scenes = $$('.scn'), live = [], loop = 0, lastY = -1, lastH = 0, io = null;

@@ -310,11 +310,24 @@ h2.display{font-size:clamp(2.5rem,.829rem + 6.857vw,7rem);line-height:.95;letter
 @media (min-width:768px){
 #demo{display:block}.lead.dsk{display:flex}.lead .dsk{display:inline}
 #looks,#tray,.lead.mob,.lead .mob{display:none}
-/* Sheet, desktop: tighter spacing (Mats keeps the shared .flow spacing); the 16-photo sheet fits one screen
-   under the header, and the collage grid is no wider than the screen is tall */
+/* Six assembled layouts on the horizontal rack, followed by the full contact sheet. */
 #sheet{padding-top:48px;padding-bottom:48px}
 #sheet .sub{margin-bottom:28px}
-#sheet .cols{width:min(100%,100svh);row-gap:20px;margin:0 auto 32px}
+#sheet .cols {
+  display:flex;
+  gap:clamp(14px,2vw,28px);
+  margin:0 auto 32px;
+  padding:12px 4px;
+  width:min(100%,1100px);
+  overflow-x:auto;
+  scroll-snap-type:x proximity;
+  overscroll-behavior-x:contain;
+}
+#sheet .col {flex:none;width:min-content;scroll-snap-align:start}
+#sheet .cv {height:clamp(180px,40svh,360px);width:auto}
+#sheet .col figcaption {white-space:nowrap}
+#sheet .cols:hover .col:not(:hover) .cv {filter:none}
+#sheet .cols:has(.col:hover) .col:not(:hover) .cv {filter:brightness(.5)}
 #sheet .sheet{width:min(100%,100svh - 140px);margin:0 auto}
 }
 
