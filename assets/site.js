@@ -573,6 +573,144 @@
 
 })();
 
+/* Desktop hero: the pointer is an enlarger light. A short ink trail exposes, under the dark page, the
+   hero's three photos printed large in the Warm look; older ink thins and dries away.
+   Mouse only, with motion allowed; otherwise the hero is unchanged. */
+(function () {
+  'use strict';
+  var d = document, W = window, root = d.documentElement;
+  var stg = d.querySelector('.s1>.stg');
+  if (!W.matchMedia || !stg || !d.createElement('canvas').getContext) return;
+  var mq = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (min-width: 768px)');
+  var LIFE = 800, Q = 2, SRC = ['397-m', '429-m', '503-m'], FX = [0.5, 0.5, 0.5];
+  var cv, ctx, mk, mx, art, baked = [], w = 0, h = 0, pts = [], q = 0, lw = 0, bb = null; // bb: last painted box
+  // The Warm look, baked once per photo with the same steps as scripts/bake-demo-look.py
+  // (a live CSS filter on the canvas made Firefox repaint slowly).
+  function bake(im) {
+    var c = d.createElement('canvas'), x = c.getContext('2d'), a = 0.58, s = 1.18, k = Math.cos(-Math.PI / 45), n = Math.sin(-Math.PI / 45);
+    c.width = im.naturalWidth; c.height = im.naturalHeight; x.drawImage(im, 0, 0);
+    var M = [[[0.393 + 0.607 * a, 0.769 - 0.769 * a, 0.189 - 0.189 * a], [0.349 - 0.349 * a, 0.686 + 0.314 * a, 0.168 - 0.168 * a], [0.272 - 0.272 * a, 0.534 - 0.534 * a, 0.131 + 0.869 * a]],
+      [[0.213 + 0.787 * s, 0.715 - 0.715 * s, 0.072 - 0.072 * s], [0.213 - 0.213 * s, 0.715 + 0.285 * s, 0.072 - 0.072 * s], [0.213 - 0.213 * s, 0.715 - 0.715 * s, 0.072 + 0.928 * s]],
+      [[0.213 + k * 0.787 - n * 0.213, 0.715 - k * 0.715 - n * 0.715, 0.072 - k * 0.072 + n * 0.928], [0.213 - k * 0.213 + n * 0.143, 0.715 + k * 0.285 + n * 0.140, 0.072 - k * 0.072 - n * 0.283], [0.213 - k * 0.213 - n * 0.787, 0.715 - k * 0.715 + n * 0.715, 0.072 + k * 0.928 + n * 0.072]]];
+    var cl = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; }, mul = function (m, v) { return [cl(m[0][0] * v[0] + m[0][1] * v[1] + m[0][2] * v[2]), cl(m[1][0] * v[0] + m[1][1] * v[1] + m[1][2] * v[2]), cl(m[2][0] * v[0] + m[2][1] * v[1] + m[2][2] * v[2])]; };
+    var D = x.getImageData(0, 0, c.width, c.height), px = D.data;
+    for (var i = 0; i < px.length; i += 4) {
+      var v = mul(M[1], mul(M[0], [px[i] / 255, px[i + 1] / 255, px[i + 2] / 255]));
+      for (var j = 0; j < 3; j++) v[j] = cl(cl(v[j] * 1.04 - 0.02) * 1.01); // contrast(1.04), brightness(1.01)
+      v = mul(M[2], v);
+      px[i] = Math.round(v[0] * 255); px[i + 1] = Math.round(v[1] * 255); px[i + 2] = Math.round(v[2] * 255);
+    }
+    x.putImageData(D, 0, 0);
+    return c;
+  }
+  function prep() {
+    if (!w || baked.filter(Boolean).length < SRC.length) return;
+    art = d.createElement('canvas'); art.width = w; art.height = h;
+    var a = art.getContext('2d'), g = 8, pw = (w - 2 * g) / 3;
+    // The hero's three photos printed large, side by side, with thin dark gutters
+    baked.forEach(function (im, i) {
+      var s = Math.max(pw / im.width, h / im.height), sw = pw / s, sh = h / s;
+      a.drawImage(im, (im.width - sw) * FX[i], (im.height - sh) / 2, sw, sh, i * (pw + g), 0, pw, h);
+    });
+    // Keep the copy readable: a soft shade behind each line of text (a shadow, so every browser blurs it)
+    var sb = stg.getBoundingClientRect(), off = 10000;
+    a.shadowColor = 'rgba(13,13,12,.9)'; a.shadowBlur = 20; a.shadowOffsetX = off; a.fillStyle = '#000';
+    stg.querySelectorAll('.lg,.wm,.lede,.hero-explain,.hero-set>p,.hero-demo figcaption,.hero-join').forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      a.fillRect(r.left - sb.left - 16 - off, r.top - sb.top - 14, r.width + 32, r.height + 28);
+    });
+  }
+  function size() {
+    w = stg.clientWidth; h = stg.clientHeight;
+    cv.width = w; cv.height = h; mk.width = Math.ceil(w / Q); mk.height = Math.ceil(h / Q);
+    prep();
+  }
+  function tick(now) {
+    q = 0;
+    while (pts.length && now - pts[0].t > LIFE) pts.shift();
+    if (bb) { mx.clearRect(bb[0] / Q, bb[1] / Q, bb[2] / Q, bb[3] / Q); ctx.clearRect(bb[0], bb[1], bb[2], bb[3]); bb = null; }
+    if (!pts.length) { root.classList.remove('inked'); return; }
+    mx.fillStyle = '#000';
+    var x0 = w, y0 = h, x1 = 0, y1 = 0;
+    for (var i = 0; i < pts.length; i++) {
+      var p0 = pts[Math.max(i - 1, 0)], p1 = pts[i], p2 = pts[Math.min(i + 1, pts.length - 1)], p3 = pts[Math.min(i + 2, pts.length - 1)];
+      var n = Math.max(1, Math.ceil(Math.hypot(p2.x - p1.x, p2.y - p1.y) / (2 * Q)));
+      for (var j = 0; j < n; j++) {
+        var t = j / n, t2 = t * t, t3 = t2 * t;
+        var x = 0.5 * (2 * p1.x + (p2.x - p0.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (3 * p1.x - p0.x - 3 * p2.x + p3.x) * t3);
+        var y = 0.5 * (2 * p1.y + (p2.y - p0.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (3 * p1.y - p0.y - 3 * p2.y + p3.y) * t3);
+        var age = (now - (p1.t + (p2.t - p1.t) * t)) / LIFE, r = (p1.r + (p2.r - p1.r) * t) * Math.pow(Math.max(0, 1 - age), 0.8) / Q;
+        if (r > 0.3) {
+          mx.beginPath(); mx.arc(x / Q, y / Q, r, 0, 6.2832); mx.fill();
+          r *= Q; x0 = Math.min(x0, x - r); y0 = Math.min(y0, y - r); x1 = Math.max(x1, x + r); y1 = Math.max(y1, y + r);
+        }
+      }
+    }
+    // Paint only the box the ink covers this frame (whole mask pixels, inside the canvas)
+    x0 = Math.max(0, Math.floor(x0 / Q - 2) * Q); y0 = Math.max(0, Math.floor(y0 / Q - 2) * Q);
+    x1 = Math.min(w, Math.ceil(x1 / Q + 2) * Q); y1 = Math.min(h, Math.ceil(y1 / Q + 2) * Q);
+    if (art && x1 > x0 && y1 > y0) {
+      bb = [x0, y0, x1 - x0, y1 - y0];
+      ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(art, x0, y0, bb[2], bb[3], x0, y0, bb[2], bb[3]);
+      ctx.globalCompositeOperation = 'destination-in'; ctx.drawImage(mk, x0 / Q, y0 / Q, bb[2] / Q, bb[3] / Q, x0, y0, bb[2], bb[3]);
+    } else if (x1 > x0 && y1 > y0) bb = [x0, y0, x1 - x0, y1 - y0];
+    q = W.requestAnimationFrame(tick);
+  }
+  function move(e) {
+    if (e.pointerType !== 'mouse' || cv.hidden) return;
+    var b = stg.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, now = performance.now();
+    var last = pts[pts.length - 1], v = last ? Math.hypot(x - last.x, y - last.y) / Math.max(now - last.t, 8) : 0;
+    var base = Math.min(w, 1600) * 0.06;
+    lw = last ? lw + (base * (0.7 + Math.min(v, 2) * 0.3) - lw) * 0.35 : base * 0.7;
+    pts.push({ x: x, y: y, t: now, r: lw });
+    if (!q) { root.classList.add('inked'); q = W.requestAnimationFrame(tick); }
+  }
+  function setup() {
+    if (!mq.matches || cv) return;
+    cv = d.createElement('canvas'); cv.className = 'ink'; cv.setAttribute('aria-hidden', 'true');
+    ctx = cv.getContext('2d'); mk = d.createElement('canvas'); mx = mk.getContext('2d');
+    var halo = stg.querySelector('.halo');
+    stg.insertBefore(cv, halo ? halo.nextSibling : stg.firstChild);
+    baked = new Array(SRC.length);
+    function load() {
+      SRC.forEach(function (n, i) {
+        var im = new Image();
+        im.onload = function () { baked[i] = bake(im); prep(); };
+        im.src = '/assets/img/stock/' + n + '.webp';
+      });
+    }
+    if (d.readyState === 'complete') load(); else W.addEventListener('load', load); // after the page's own images
+    size();
+    if (W.ResizeObserver) new ResizeObserver(size).observe(stg); else W.addEventListener('resize', size);
+    if (d.fonts) d.fonts.ready.then(prep);
+    stg.addEventListener('pointermove', move, { passive: true });
+  }
+  function change() {
+    setup();
+    if (cv) { cv.hidden = !mq.matches; if (!mq.matches) { pts.length = 0; root.classList.remove('inked'); } }
+  }
+  mq.addEventListener ? mq.addEventListener('change', change) : mq.addListener(change);
+  change();
+})();
+
+/* Desktop opening (see the head script): start from the wordmark's red square, end on any input. */
+(function () {
+  'use strict';
+  var d = document, root = d.documentElement, stg = d.querySelector('.s1>.stg'), dot = d.querySelector('.s1 .wm .wd');
+  if (!root.classList.contains('intro') || !stg) return;
+  var ends = ['keydown', 'pointerdown', 'wheel', 'touchstart']; // not 'scroll': the page fires one while it loads
+  function end() { root.classList.remove('intro', 'go'); ends.forEach(function (t) { removeEventListener(t, end, true); }); }
+  ends.forEach(function (t) { addEventListener(t, end, { capture: true, passive: true }); });
+  stg.addEventListener('animationend', function (e) { if (e.target === stg) end(); });
+  if (dot) {
+    var s = stg.getBoundingClientRect(), r = dot.getBoundingClientRect(), fs = parseFloat(getComputedStyle(dot).fontSize);
+    stg.style.setProperty('--ix', (r.left + r.width / 2 - s.left) + 'px');
+    stg.style.setProperty('--iy', (r.top + 0.285 * fs - s.top) + 'px'); // the square's centre: top .215em + half of .14em
+    stg.style.setProperty('--ir', Math.max(8, 0.1 * fs) + 'px'); // just the square
+  }
+  root.classList.add('go');
+})();
+
 /* Waitlist configuration. After editing, run node scripts/configure-waitlist.mjs
    to synchronize the HTML action used when JavaScript is disabled. */
 const BUTTONDOWN_USER = "fotelier";

@@ -815,3 +815,22 @@ main{position:relative}
 .c16 .fl{animation:fly linear both;animation-timeline:view();animation-range:entry 0% cover 40%}
 }
 } /* Phone scroll-driven animations */
+
+/* Desktop hero ink: a canvas under the copy exposes the Warm print where the pointer has just been */
+.ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ink[hidden]{display:none}
+.inked .glow{opacity:0}
+
+/* Desktop opening, fresh visits only (inline script in the head): a dark field with the wordmark's red
+   square, then the first screen opens around it. The script restarts it from the real square; if it never
+   runs, this CSS opens the screen on its own. Any key, click, wheel or touch ends it at once. */
+@media (min-width:768px) and (prefers-reduced-motion:no-preference){
+.intro .s1>.stg{animation:iopen .7s cubic-bezier(.5,0,.2,1) 1.5s both}
+.intro .hd,.intro .rail,.intro .hint{animation:ifade .4s ease 2s both}
+.intro.go .s1>.stg{animation:iopen2 .65s cubic-bezier(.55,0,.2,1) .25s both}
+.intro.go .hd,.intro.go .rail,.intro.go .hint{animation:ifade2 .3s ease .7s both}
+}
+@keyframes iopen{from{clip-path:circle(0 at 50% 30%)}to{clip-path:circle(150vmax at 50% 30%)}}
+@keyframes iopen2{from{clip-path:circle(var(--ir,12px) at var(--ix,50%) var(--iy,30%))}to{clip-path:circle(150vmax at var(--ix,50%) var(--iy,30%))}}
+@keyframes ifade{from{opacity:0}}
+@keyframes ifade2{from{opacity:0}}
