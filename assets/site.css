@@ -834,3 +834,69 @@ main{position:relative}
 @keyframes iopen2{from{clip-path:circle(var(--ir,12px) at var(--ix,50%) var(--iy,30%))}to{clip-path:circle(150vmax at var(--ix,50%) var(--iy,30%))}}
 @keyframes ifade{from{opacity:0}}
 @keyframes ifade2{from{opacity:0}}
+
+/* ---------- Editorial pass (desktop): one left edge, a large wordmark, numbered leads, the app, a pile of mats ---------- */
+#app{display:none}
+@media (min-width:768px){
+:root{--l:max(calc((100vw - 1120px) / 2),min(160px,11.5vw))}
+
+/* First screen: copy at the top, the before/after set in the middle, the wordmark across the foot */
+:root .s1>.stg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,25rem);grid-template-rows:auto auto auto 1fr auto;grid-template-areas:"lg lg" "lede ex" "lede join" "demo demo" "wm wm";column-gap:clamp(32px,5vw,80px);row-gap:0;align-items:end;justify-items:start;text-align:left;padding:clamp(88px,12svh,112px) var(--l) clamp(16px,3svh,28px)}
+.s1 .lg{grid-area:lg;margin:0 0 14px}
+.s1 .lede{grid-area:lede;margin:0;max-width:11ch;font:600 clamp(2.5rem,1rem + 3.4vw,4.25rem)/.98 var(--fd);letter-spacing:-.04em}
+.s1 .hero-explain{grid-area:ex;align-self:end;max-width:none;margin:0 0 10px;color:var(--t2)}
+.s1 .hero-join{grid-area:join;align-self:start;margin:0 0 0 -18px}
+.s1 .hero-demo{grid-area:demo;align-self:center;justify-self:stretch;width:auto;margin:clamp(16px,3svh,32px) 0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"a b" "cap cap";column-gap:clamp(24px,3.4vw,56px);row-gap:12px}
+.s1 .hero-set{grid-area:a}.s1 .hero-set.edited{grid-area:b}
+.s1 .hero-demo figcaption{grid-area:cap;justify-self:start}
+.s1 .hero-set>p{margin:0 0 8px}
+.s1 .hero-mat{height:clamp(72px,14.5svh,150px)}
+:root .s1 .wm{grid-area:wm;justify-self:stretch;margin:0;font-size:clamp(120px,min(calc((100vw - 2 * var(--l)) / 2.86),calc(106.9svh - 559px)),520px);line-height:.8;letter-spacing:-.045em;font-variation-settings:"wdth" 100;animation:none}
+@media (max-width:999px){:root .s1>.stg{grid-template-columns:minmax(0,1fr);grid-template-areas:"lg" "lede" "ex" "join" "demo" "wm"}.s1 .hero-explain{margin:18px 0 6px;max-width:44ch}}
+
+/* Leads: a numbered rule on the shared left edge; the red thread now runs along it */
+main>div.lead{justify-content:flex-start;align-items:flex-end;height:clamp(88px,14svh,140px);padding:0 var(--l) 14px}
+main>div.lead::after{content:"";position:absolute;left:var(--l);right:var(--l);bottom:0;height:1px;background:var(--hl)}
+main>div.lead::before{z-index:1;left:var(--l);right:var(--l);top:auto;bottom:0;width:auto;height:1px;transform-origin:left;animation-name:bar}
+main>div.lead span{font-size:12px;letter-spacing:.12em;color:var(--tx)}
+
+/* One left edge for every section heading; one size for section headings */
+.print-preview{width:auto;padding-left:var(--l);padding-right:var(--l)}
+.s7 .hrow{max-width:none;padding:0 var(--l)}
+.s4 .stg>h2{align-self:flex-start;margin-left:calc(var(--l) - var(--gut));text-align:left}
+.flow{max-width:none;padding-left:var(--l);padding-right:var(--l)}
+main h2:not(.display){font-size:clamp(2.5rem,.9rem + 3.6vw,4.5rem);line-height:.95;letter-spacing:-.045em}
+.s7 h2{max-width:none}
+
+/* 04 App: the steps scroll past a phone that stays in view */
+#app{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:clamp(40px,7vw,120px);padding:0 var(--l);--ph:min(660px,100svh - 190px)}
+.app-copy{padding-top:clamp(40px,7svh,80px)}
+.app-copy h2{margin:0 0 clamp(20px,4svh,40px)}
+.app-steps{list-style:none;margin:0;padding:0}
+.app-steps li{min-height:58svh;padding:22px 0 40px;border-top:1px solid var(--hl);transition:opacity .4s}
+.app-steps li:last-child{min-height:calc(var(--ph) - 40px)}
+.js .app-steps li:not(.on){opacity:.32}
+.app-steps .mono{display:block;margin-bottom:14px;color:var(--tx)}
+.app-steps h3{margin:0 0 12px;font:600 clamp(1.5rem,.9rem + 1.4vw,2.25rem)/1.05 var(--fd);letter-spacing:-.03em}
+.app-steps p{margin:0;max-width:34ch;color:var(--t2)}
+.phone{position:sticky;top:max(84px,calc(50svh - var(--ph) / 2));align-self:start;margin:clamp(40px,7svh,80px) 11px 0}
+.screen{position:relative;height:var(--ph);aspect-ratio:600/1304;border-radius:calc(var(--ph) * .062);overflow:hidden;background:#000;box-shadow:0 0 0 10px #1B1B19,0 0 0 11px #3A3935,0 40px 90px rgba(0,0,0,.55)}
+.screen img{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;transition:opacity .45s}
+#app:not([data-shot]) .screen img:nth-child(1),#app[data-shot="0"] .screen img:nth-child(1),#app[data-shot="1"] .screen img:nth-child(2),#app[data-shot="2"] .screen img:nth-child(3),#app[data-shot="3"] .screen img:nth-child(4){opacity:1}
+.phone figcaption{margin:30px 0 0;font-size:11px;letter-spacing:.08em;text-align:center}
+}
+@media (min-width:768px) and (prefers-reduced-motion:reduce){.app-steps li,.screen img{transition:none}}
+
+/* 06 Mats: the four mats land on a pile, one per scroll, their names collecting beside it */
+@media (min-width:768px) and (min-height:620px) and (prefers-reduced-motion:no-preference){
+#mats .mats{display:block;counter-reset:mat;--w:min(380px,(100svh - 250px) / 1.45)}
+#mats .mats figure{position:sticky;top:calc(104px + var(--i) * 24px);width:var(--w);margin:0 auto 18svh}
+#mats .mats figure:last-child{margin-bottom:0}
+#mats .mats figure{animation:none;opacity:1;transform:none} /* prints land opaque: no fade while one slides over the pile */
+#mats .mats figure:nth-child(1){--i:0}#mats .mats figure:nth-child(2){--i:1}#mats .mats figure:nth-child(3){--i:2}#mats .mats figure:nth-child(4){--i:3}
+#mats .mats figure:nth-child(1) .frame{rotate:-2.2deg}#mats .mats figure:nth-child(2) .frame{rotate:1.6deg}#mats .mats figure:nth-child(3) .frame{rotate:-1deg}#mats .mats figure:nth-child(4) .frame{rotate:none} /* the eyedropper maps the pointer onto an upright print */
+#mats .mats .frame{box-shadow:0 24px 60px rgba(0,0,0,.5)}
+#mats .mats .f-film{box-shadow:inset 0 0 0 1px var(--hl),0 24px 60px rgba(0,0,0,.5)}
+#mats .mats figcaption{position:absolute;right:calc(100% + clamp(40px,6vw,96px));top:calc(var(--i) * 6px);margin:0;white-space:nowrap;color:var(--tx)}
+#mats .mats figcaption::before{counter-increment:mat;content:"(0" counter(mat) ")  ";color:var(--t2)}
+}

@@ -615,7 +615,7 @@
     // Keep the copy readable: a soft shade behind each line of text (a shadow, so every browser blurs it)
     var sb = stg.getBoundingClientRect(), off = 10000;
     a.shadowColor = 'rgba(13,13,12,.9)'; a.shadowBlur = 20; a.shadowOffsetX = off; a.fillStyle = '#000';
-    stg.querySelectorAll('.lg,.wm,.lede,.hero-explain,.hero-set>p,.hero-demo figcaption,.hero-join').forEach(function (el) {
+    stg.querySelectorAll('.lg,.lede,.hero-explain,.hero-set>p,.hero-demo figcaption,.hero-join').forEach(function (el) {
       var r = el.getBoundingClientRect();
       a.fillRect(r.left - sb.left - 16 - off, r.top - sb.top - 14, r.width + 32, r.height + 28);
     });
@@ -702,13 +702,34 @@
   function end() { root.classList.remove('intro', 'go'); ends.forEach(function (t) { removeEventListener(t, end, true); }); }
   ends.forEach(function (t) { addEventListener(t, end, { capture: true, passive: true }); });
   stg.addEventListener('animationend', function (e) { if (e.target === stg) end(); });
-  if (dot) {
+  function place() {
     var s = stg.getBoundingClientRect(), r = dot.getBoundingClientRect(), fs = parseFloat(getComputedStyle(dot).fontSize);
     stg.style.setProperty('--ix', (r.left + r.width / 2 - s.left) + 'px');
     stg.style.setProperty('--iy', (r.top + 0.285 * fs - s.top) + 'px'); // the square's centre: top .215em + half of .14em
     stg.style.setProperty('--ir', Math.max(8, 0.1 * fs) + 'px'); // just the square
   }
+  if (dot) {
+    place();
+    if (d.fonts) d.fonts.ready.then(function () { if (root.classList.contains('go')) place(); }); // the web font moves the square
+  }
   root.classList.add('go');
+})();
+
+/* 04 App: the step crossing the middle of the window chooses the phone's screen. */
+(function () {
+  'use strict';
+  var app = document.getElementById('app');
+  if (!app || !window.IntersectionObserver) return;
+  var steps = Array.prototype.slice.call(app.querySelectorAll('.app-steps li'));
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      var i = steps.indexOf(e.target);
+      steps.forEach(function (li, j) { li.classList.toggle('on', j === i); });
+      app.setAttribute('data-shot', i);
+    });
+  }, { rootMargin: '-50% 0px -50% 0px' });
+  steps.forEach(function (li) { io.observe(li); });
 })();
 
 /* Waitlist configuration. After editing, run node scripts/configure-waitlist.mjs
