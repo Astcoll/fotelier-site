@@ -693,28 +693,6 @@
   change();
 })();
 
-/* Desktop opening (see the head script): start from the wordmark's red square, end on any input. */
-(function () {
-  'use strict';
-  var d = document, root = d.documentElement, stg = d.querySelector('.s1>.stg'), dot = d.querySelector('.s1 .wm .wd');
-  if (!root.classList.contains('intro') || !stg) return;
-  var ends = ['keydown', 'pointerdown', 'wheel', 'touchstart']; // not 'scroll': the page fires one while it loads
-  function end() { root.classList.remove('intro', 'go'); ends.forEach(function (t) { removeEventListener(t, end, true); }); }
-  ends.forEach(function (t) { addEventListener(t, end, { capture: true, passive: true }); });
-  stg.addEventListener('animationend', function (e) { if (e.target === stg) end(); });
-  function place() {
-    var s = stg.getBoundingClientRect(), r = dot.getBoundingClientRect(), fs = parseFloat(getComputedStyle(dot).fontSize);
-    stg.style.setProperty('--ix', (r.left + r.width / 2 - s.left) + 'px');
-    stg.style.setProperty('--iy', (r.top + 0.285 * fs - s.top) + 'px'); // the square's centre: top .215em + half of .14em
-    stg.style.setProperty('--ir', Math.max(8, 0.1 * fs) + 'px'); // just the square
-  }
-  if (dot) {
-    place();
-    if (d.fonts) d.fonts.ready.then(function () { if (root.classList.contains('go')) place(); }); // the web font moves the square
-  }
-  root.classList.add('go');
-})();
-
 /* 04 App: the step crossing the middle of the window chooses the phone's screen. */
 (function () {
   'use strict';

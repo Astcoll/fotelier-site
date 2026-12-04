@@ -697,3 +697,41 @@ main [id]{scroll-margin-top:64px}
 .screen img,.jbar,.jbar.on{transition:none}
 .jbar{transform:none}
 }
+
+/* Opening, fresh visits only (inline script in the head): a dark field, then ink (assets/ink.js) pulls back
+   from the wordmark's red square and the first screen's own entrance plays as it goes. If the script never
+   runs, this CSS opens the screen on its own. Any tap or key ends it at once. */
+@media (max-width:767px) and (prefers-reduced-motion:no-preference){
+.intro .s1>.stg{animation:iopen .7s cubic-bezier(.5,0,.2,1) 1.5s both}
+.intro .hd{animation:ifade .4s ease 2s both}
+.intro.go .s1>.stg{animation:none}
+.intro.go .hd{animation:ifade .3s ease .7s both}
+.intro.go:not(.unfold) .s1 .stg,.intro.go:not(.unfold) .s1 .stg *,.intro.go:not(.unfold) .s1 .stg *::after{animation-play-state:paused!important}
+}
+.ink-in{position:fixed;inset:0;z-index:200;width:100%;height:100%;pointer-events:none}
+@keyframes iopen{from{clip-path:circle(0 at 50% 30%)}to{clip-path:circle(150vmax at 50% 30%)}}
+@keyframes ifade{from{opacity:0}}
+
+/* Pick up a print: the drying line opens full screen (m.js builds the dialog). Plus a pressed feel on taps. */
+@media(max-width:767px){
+.js .hang{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.s7 .fill{position:relative}
+.bc-line{left:14px;top:20px}
+.did-print .bc-line{opacity:0;visibility:hidden}
+.lbx{position:fixed;inset:0;z-index:150;display:none;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:64px 14px calc(24px + env(safe-area-inset-bottom,0px));background:rgba(6,6,5,calc(.94 * var(--bk,1)));touch-action:none;-webkit-user-select:none;user-select:none}
+.lbx.on{display:flex}
+.lbx figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px;max-width:100%}
+.lbx img{display:block;max-width:100%;max-height:calc(100svh - 230px);width:auto;height:auto;box-shadow:0 30px 80px rgba(0,0,0,.6);transform-origin:0 0}
+.lbx figcaption{max-width:36ch;font-size:13px;line-height:1.45;text-align:center;color:var(--t2)}
+.lbx-x{position:absolute;top:10px;right:10px;min-height:44px;padding:0 14px;font:500 11px/1 var(--fm);letter-spacing:.14em;text-transform:uppercase;color:var(--tx);background:none;border:0;box-shadow:inset 0 0 0 1px var(--hl);cursor:pointer}
+.lbx-nav{display:flex;align-items:center;gap:18px}
+.lbx-nav span{font-size:11px;letter-spacing:.14em;color:var(--t2)}
+.lbx-nav button{width:52px;height:44px;font-size:18px;color:var(--tx);background:var(--sf);border:0;box-shadow:inset 0 0 0 1px var(--hl);cursor:pointer}
+.lbx-open .jbar{visibility:hidden}
+.screen{touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.screen img,.lbx img{-webkit-user-drag:none}
+}
+@media(max-width:767px) and (prefers-reduced-motion:no-preference){
+.strip li .sw,.app-tabs button,.hang img,.hero-join,.lbx-nav button{transition:transform .12s ease-out}
+.strip li:active .sw,.app-tabs button:active,.hang:active img,.hero-join:active,.lbx-nav button:active{transform:scale(.96)}
+}

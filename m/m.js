@@ -482,7 +482,8 @@
 
 })();
 
-/* Inside the app: four tabs switch the phone's screen; tapping the screen moves to the next one. */
+/* Inside the app: four tabs switch the phone's screen; swipe the screen sideways like a real phone,
+   or tap it for the next one. */
 (function () {
   'use strict';
   var app = document.getElementById('app');
@@ -499,8 +500,148 @@
     var b = e.target.closest && e.target.closest('button');
     if (b) show(btns.indexOf(b));
   });
-  app.querySelector('.screen').addEventListener('click', function () {
-    show((Number(app.getAttribute('data-shot')) + 1) % btns.length);
+  var screen = app.querySelector('.screen'), sx = 0, sy = 0, down = false;
+  function step(by) { show((Number(app.getAttribute('data-shot')) + by + btns.length) % btns.length); }
+  screen.addEventListener('dragstart', function (e) { e.preventDefault(); }); // a dragged image would cancel the swipe
+  screen.addEventListener('pointerdown', function (e) { if (e.button) return; down = true; sx = e.clientX; sy = e.clientY; });
+  screen.addEventListener('pointercancel', function () { down = false; }); // the page took the gesture to scroll
+  screen.addEventListener('pointerup', function (e) {
+    if (!down) return;
+    down = false;
+    var dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+    else if (Math.abs(dx) + Math.abs(dy) < 10) step(1);
+  });
+})();
+
+/* Drying line: tap a print to pick it up. It lifts from the line to fill the screen; swipe sideways for
+   the next print, swipe down or tap outside to put it back. */
+(function () {
+  'use strict';
+  var d = document, W = window, root = d.documentElement, line = d.querySelector('.line');
+  if (!line || !Element.prototype.animate) return;
+  var hangs = Array.prototype.slice.call(line.querySelectorAll('.hang'));
+  var mqMo = matchMedia('(prefers-reduced-motion: no-preference)');
+  var box = null, img, cap, cnt, closeB, cur = -1, opener = null;
+  hangs.forEach(function (h, i) {
+    h.setAttribute('role', 'button');
+    h.tabIndex = 0;
+    h.setAttribute('aria-label', 'Look closer: print ' + (i + 1) + ' of ' + hangs.length);
+  });
+  var fill = line.parentElement, bc = d.createElement('span');
+  bc.className = 'bc bc-line'; bc.setAttribute('aria-hidden', 'true');
+  bc.innerHTML = '<i></i><b>Tap a print</b>';
+  fill.appendChild(bc);
+
+  function build() {
+    box = d.createElement('div');
+    box.className = 'lbx';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-label', 'Print');
+    box.innerHTML = '<button type="button" class="lbx-x">Close</button><figure><img alt=""><figcaption></figcaption></figure>' +
+      '<div class="lbx-nav"><button type="button" class="lbx-p" aria-label="Previous print">←</button><span class="mono"></span><button type="button" class="lbx-n" aria-label="Next print">→</button></div>';
+    img = box.querySelector('img'); cap = box.querySelector('figcaption'); cnt = box.querySelector('.lbx-nav span'); closeB = box.querySelector('.lbx-x');
+    closeB.addEventListener('click', close);
+    box.querySelector('.lbx-p').addEventListener('click', function () { go(cur - 1); });
+    box.querySelector('.lbx-n').addEventListener('click', function () { go(cur + 1); });
+    box.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    d.addEventListener('keydown', function (e) { // the whole page, since a swipe moves focus off the dialog
+      if (!box.classList.contains('on')) return;
+      if (e.key === 'Escape') close();
+      else if (e.key === 'ArrowRight') go(cur + 1);
+      else if (e.key === 'ArrowLeft') go(cur - 1);
+      else if (e.key === 'Tab') { // keep focus inside the dialog
+        var f = box.querySelectorAll('button'), first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && d.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && d.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+    // Gestures: sideways for the next print, down to put it back; a tap outside the print closes.
+    var sx = 0, sy = 0, dragging = false, moved = false;
+    box.addEventListener('pointerdown', function (e) {
+      if (e.button || e.target.closest('button')) return;
+      dragging = true; moved = false; sx = e.clientX; sy = e.clientY;
+    });
+    box.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      var dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dx) + Math.abs(dy) > 8) moved = true;
+      if (dy > 0 && dy > Math.abs(dx)) { img.style.transform = 'translateY(' + dy + 'px) scale(' + Math.max(0.85, 1 - dy / 1600) + ')'; box.style.setProperty('--bk', Math.max(0, 1 - dy / 400)); }
+      else if (Math.abs(dx) > Math.abs(dy)) img.style.transform = 'translateX(' + dx * 0.6 + 'px)';
+    });
+    function release(e) {
+      if (!dragging) return;
+      dragging = false;
+      var dx = e.clientX - sx, dy = e.clientY - sy;
+      if (dy > 90 && dy > Math.abs(dx)) { close(); return; }
+      img.style.transform = ''; box.style.removeProperty('--bk');
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1));
+      else if (!moved && !e.target.closest('img')) close();
+    }
+    box.addEventListener('pointerup', release);
+    box.addEventListener('pointercancel', release);
+    d.body.appendChild(box);
+  }
+  function fill1(i) {
+    var src = hangs[i].querySelector('img');
+    img.src = src.currentSrc || src.src;
+    img.alt = src.alt;
+    cap.textContent = src.alt;
+    cnt.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(hangs.length).padStart(2, '0');
+    cur = i;
+  }
+  // FLIP: animate from the print on the line to its place in the dialog, and back.
+  function flip(from, to, reverse) {
+    var a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+    if (!a.width || !b.width) return null;
+    var t = 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px) scale(' + a.width / b.width + ',' + a.height / b.height + ')';
+    return to.animate(reverse ? [{ transform: 'none' }, { transform: t }] : [{ transform: t }, { transform: 'none' }],
+      { duration: 380, easing: 'cubic-bezier(.2,.7,.2,1)', fill: reverse ? 'forwards' : 'none' });
+  }
+  function open(i) {
+    if (!box) build();
+    opener = hangs[i];
+    root.classList.add('did-print', 'lbx-open');
+    fill1(i);
+    box.classList.add('on');
+    closeB.focus({ preventScroll: true });
+    if (mqMo.matches) {
+      var run = function () { flip(hangs[i].querySelector('img'), img); box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' }); };
+      if (img.complete) run(); else img.addEventListener('load', run, { once: true });
+    }
+  }
+  function go(i) {
+    i = (i + hangs.length) % hangs.length;
+    fill1(i);
+    if (mqMo.matches) img.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+  }
+  function close() {
+    if (!box || !box.classList.contains('on')) return;
+    var back = hangs[cur], fade = null, fin = function () {
+      box.classList.remove('on');
+      if (fade) fade.cancel();
+      img.style.transform = ''; img.getAnimations().forEach(function (a) { a.cancel(); });
+      box.style.removeProperty('--bk');
+      root.classList.remove('lbx-open');
+      if (back) back.focus({ preventScroll: true });
+    };
+    var r = back && back.getBoundingClientRect();
+    if (mqMo.matches && r && r.bottom > 0 && r.top < W.innerHeight) {
+      img.style.transform = '';
+      var a = flip(back.querySelector('img'), img, true);
+      fade = box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: 'ease-in', fill: 'forwards' });
+      if (a) { a.onfinish = fin; return; }
+    }
+    fin();
+  }
+  line.addEventListener('click', function (e) {
+    var h = e.target.closest && e.target.closest('.hang');
+    if (h) open(hangs.indexOf(h));
+  });
+  line.addEventListener('keydown', function (e) {
+    var h = e.target.closest && e.target.closest('.hang');
+    if (h && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(hangs.indexOf(h)); }
   });
 })();
 

@@ -821,17 +821,26 @@ main{position:relative}
 .ink[hidden]{display:none}
 .inked .glow{opacity:0}
 
-/* Desktop opening, fresh visits only (inline script in the head): a dark field with the wordmark's red
-   square, then the first screen opens around it. The script restarts it from the real square; if it never
-   runs, this CSS opens the screen on its own. Any key, click, wheel or touch ends it at once. */
+/* Desktop opening, fresh visits only (inline script in the head): a dark field, then ink (assets/ink.js)
+   pulls back from the wordmark's red square while the first screen unfolds. If the script never runs,
+   this CSS opens the screen on its own. Any key, click, wheel or touch ends it at once. */
 @media (min-width:768px) and (prefers-reduced-motion:no-preference){
 .intro .s1>.stg{animation:iopen .7s cubic-bezier(.5,0,.2,1) 1.5s both}
 .intro .hd,.intro .rail,.intro .hint{animation:ifade .4s ease 2s both}
-.intro.go .s1>.stg{animation:iopen2 .65s cubic-bezier(.55,0,.2,1) .25s both}
+.intro.go .s1>.stg{animation:none}
 .intro.go .hd,.intro.go .rail,.intro.go .hint{animation:ifade2 .3s ease .7s both}
+.intro.go:not(.unfold) .s1>.stg>:not(.halo){opacity:0}
+.intro.unfold .s1>.stg>.lg,.intro.unfold .s1>.stg>.lede,.intro.unfold .s1>.stg>.hero-explain,.intro.unfold .s1>.stg>.hero-demo,.intro.unfold .s1>.stg>.hero-join{animation:iunf .9s cubic-bezier(.2,.7,.2,1) both}
+.intro.unfold .s1>.stg>.lede{animation-delay:.08s}
+.intro.unfold .s1>.stg>.hero-explain{animation-delay:.16s}
+.intro.unfold .s1>.stg>.hero-demo{animation-delay:.22s}
+.intro.unfold .s1>.stg>.hero-join{animation-delay:.28s}
+.intro.unfold .s1>.stg>.wm{animation:iwm 1.1s cubic-bezier(.2,.7,.2,1) .05s both}
 }
+.ink-in{position:fixed;inset:0;z-index:200;width:100%;height:100%;pointer-events:none}
 @keyframes iopen{from{clip-path:circle(0 at 50% 30%)}to{clip-path:circle(150vmax at 50% 30%)}}
-@keyframes iopen2{from{clip-path:circle(var(--ir,12px) at var(--ix,50%) var(--iy,30%))}to{clip-path:circle(150vmax at var(--ix,50%) var(--iy,30%))}}
+@keyframes iunf{from{opacity:0;transform:translateY(28px)}}
+@keyframes iwm{from{opacity:0;filter:blur(12px) brightness(1.8)}}
 @keyframes ifade{from{opacity:0}}
 @keyframes ifade2{from{opacity:0}}
 
