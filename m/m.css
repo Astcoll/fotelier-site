@@ -628,3 +628,72 @@ main{position:relative}
 .c16 .fl{animation:fly linear both;animation-timeline:view();animation-range:entry 0% cover 40%}
 }
 } /* Phone scroll-driven animations */
+
+/* ---------- Phone renovation (2026-12-04): no pinned scenes, compact rooms, an App room, a join bar in thumb reach.
+   Placed last so it overrides the pinned phone rules above; every rule here is phone-only. ---------- */
+@media(max-width:767px){
+.hd{background:linear-gradient(to bottom,#0D0D0C 66%,rgba(13,13,12,0))}
+.js .hd .hl{display:none}
+p.hint{display:none}
+main [id]{scroll-margin-top:64px}
+.lead{height:auto;padding:34px 0 6px}
+.lead::before{bottom:auto;height:22px}
+.scn:not(.s1)>.stg{padding-top:20px;padding-bottom:28px}
+/* Looks: a normal section; tap a look to change all three prints */
+.s3{height:auto}
+.s3>.stg{position:relative;height:auto;overflow:visible}
+.s3 .fill{flex:none;min-height:0;container-type:normal}
+.s3 .trio{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.s3 .trio .mat:first-of-type{grid-column:1/-1}
+.s3 .trio .ph{aspect-ratio:1}
+.s3 .trio .mat:first-of-type .ph{aspect-ratio:3/2}
+.s3 .track{display:none}
+.s3 .trio .ph,.s3 .ride,.s3 .strip li::before{animation:none}
+/* Drying line: the eight prints as a grid, wide prints across both columns */
+.s7,.js .s7{height:auto}
+.s7>.stg,.js .s7>.stg{position:relative;height:auto;min-height:0;padding-block:20px 28px}
+.line,.js .s7 .line{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-items:center;width:auto;margin:0 calc(-1 * var(--gut) + 6px);padding:6px 0 0;overflow:visible;scroll-snap-type:none;animation:none}
+.s7 .fill{display:block;flex:none}
+.hang{width:auto;height:auto;aspect-ratio:auto;scroll-snap-align:none;animation:none}
+.hang img{height:auto}
+.hang:nth-child(3),.hang:nth-child(4){grid-column:1/-1}
+.hang::before,.hang::after,.hang .peg{display:none}
+/* Easel: the five Instagram crops as a still grid */
+.s4{height:auto}
+.s4>.stg{position:relative;height:auto;min-height:0;overflow:visible}
+.easel,.crl-win{display:none}
+.crops.sr{position:static;width:100%;height:auto;margin:0;overflow:visible;clip-path:none;white-space:normal;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.s4 .easel .ph,.s4 .crl{animation:none}
+/* Door, sheet and the form: no full-screen padding */
+.s8>.stg,.s8 .stg{min-height:0;padding-block:56px}
+#sheet{min-height:0}
+.invite{padding:48px 20px 64px}
+/* Inside the app: one phone, four screens, tap to switch */
+.app{padding:20px var(--gut) 28px}
+.phone{margin:26px auto 0;--ph:min(54svh,460px)}
+.screen{position:relative;height:var(--ph);aspect-ratio:600/1304;margin:0 auto;border-radius:calc(var(--ph) * .062);overflow:hidden;background:#000;box-shadow:0 0 0 7px #1B1B19,0 0 0 8px #3A3935,0 24px 60px rgba(0,0,0,.55)}
+.screen img{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;transition:opacity .35s}
+.app:not([data-shot]) .screen img:nth-child(1),.app[data-shot="0"] .screen img:nth-child(1),.app[data-shot="1"] .screen img:nth-child(2),.app[data-shot="2"] .screen img:nth-child(3),.app[data-shot="3"] .screen img:nth-child(4){opacity:1}
+.tabbed .screen{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.phone figcaption{margin:20px 0 0;font-size:10px;letter-spacing:.08em;text-align:center;color:var(--t2)}
+.app-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:22px 0 0}
+.app-tabs[hidden]{display:none}
+.app-tabs button{min-height:44px;padding:0 4px;font:500 11px/1 var(--fm);letter-spacing:.1em;text-transform:uppercase;color:var(--t2);background:var(--sf);border:0;border-radius:0;box-shadow:inset 0 0 0 1px var(--hl);cursor:pointer}
+.app-tabs button[aria-pressed=true]{color:#0D0D0C;background:var(--tx);box-shadow:none}
+.app-steps{list-style:none;margin:18px 0 0;padding:0}
+.app-steps li+li{margin-top:20px}
+.app-steps h3{margin:0 0 6px;font:600 1.2rem/1.2 var(--fd);letter-spacing:-.01em}
+.app-steps p{margin:0;font-size:15px;line-height:1.5;color:var(--t2)}
+.tabbed .app-steps{min-height:6.2em}
+.tabbed .app-steps li{display:none;margin:0}
+.app[data-shot="0"] .app-steps li:nth-child(1),.app[data-shot="1"] .app-steps li:nth-child(2),.app[data-shot="2"] .app-steps li:nth-child(3),.app[data-shot="3"] .app-steps li:nth-child(4){display:block}
+/* Join bar: in thumb reach once the first screen's button has scrolled away; hidden at the form */
+.jbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:25;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 18px;background:var(--ac);color:#0D0D0C;font-size:16px;font-weight:600;text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.5);visibility:hidden;opacity:0;transform:translateY(18px);transition:opacity .25s,transform .25s,visibility 0s .25s}
+.jbar.on{visibility:visible;opacity:1;transform:none;transition:opacity .25s,transform .25s}
+.jbar[hidden]{display:none}
+.jbar .arr{color:#0D0D0C}
+}
+@media(max-width:767px) and (prefers-reduced-motion:reduce){
+.screen img,.jbar,.jbar.on{transition:none}
+.jbar{transform:none}
+}

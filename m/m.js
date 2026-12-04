@@ -12,7 +12,7 @@
   var mqPin = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 520px) and (min-width: 768px)');
   var mqMo = matchMedia('(prefers-reduced-motion: no-preference)');
   var mqPhone = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 520px) and (max-width: 767px)');
-  var pinned = function () { return mqPin.matches || (SDA && mqPhone.matches); }; // phones pin the looks scene only with CSS timelines
+  var pinned = function () { return mqPin.matches; }; // phones never pin: tapping a look changes the prints
   var $$ = function (s, c) { return Array.prototype.slice.call((c || d).querySelectorAll(s)); };
   var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
   var raf = W.requestAnimationFrame.bind(W);
@@ -32,31 +32,6 @@
     var r = el.getBoundingClientRect(), range = el.offsetHeight - el.firstElementChild.offsetHeight;
     return { top: r.top + W.pageYOffset, range: range, p: range > 0 ? clamp(-r.top / range, 0, 1) : 0 };
   };
-
-  // Keep the phone strip's native horizontal scrolling and centre-print highlighting.
-  var lineScene = d.getElementById('line');
-  var line = lineScene.querySelector('.line');
-  var lineFrame = 0;
-  function syncLine() {
-    lineFrame = 0;
-    if (!mqPhone.matches) return;
-    line.scrollLeft = geo(lineScene).p * (line.scrollWidth - line.clientWidth);
-  }
-  function queueLine() {
-    if (!lineFrame) lineFrame = raf(syncLine);
-  }
-  function trackLine() {
-    if (mqPhone.matches) {
-      W.addEventListener('scroll', queueLine, { passive: true });
-      W.addEventListener('resize', queueLine);
-      queueLine();
-    } else {
-      W.removeEventListener('scroll', queueLine);
-      W.removeEventListener('resize', queueLine);
-    }
-  }
-  listen(mqPhone, trackLine);
-  trackLine();
 
   /* ---------- Fallback: one rAF loop sets --p on live scenes (all reads, then all writes) ---------- */
   var scenes = $$('.scn'), live = [], loop = 0, lastY = -1, lastH = 0, io = null;
@@ -505,6 +480,54 @@
   cursor();
   listen(mqHover, cursor);
 
+})();
+
+/* Inside the app: four tabs switch the phone's screen; tapping the screen moves to the next one. */
+(function () {
+  'use strict';
+  var app = document.getElementById('app');
+  if (!app) return;
+  var tabs = app.querySelector('.app-tabs'), btns = Array.prototype.slice.call(tabs.querySelectorAll('button'));
+  function show(i) {
+    app.setAttribute('data-shot', i);
+    btns.forEach(function (b, j) { b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
+  }
+  tabs.hidden = false;
+  app.classList.add('tabbed');
+  show(0);
+  tabs.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button');
+    if (b) show(btns.indexOf(b));
+  });
+  app.querySelector('.screen').addEventListener('click', function () {
+    show((Number(app.getAttribute('data-shot')) + 1) % btns.length);
+  });
+})();
+
+/* Join bar: shows once the first screen's join button has scrolled away, hides at the form.
+   Tapping it puts the cursor in the email field. */
+(function () {
+  'use strict';
+  var d = document, bar = d.querySelector('.jbar'), hero = d.querySelector('.hero-join'), inv = d.getElementById('invite');
+  if (!bar || !hero || !inv || !window.IntersectionObserver) return;
+  var email = d.getElementById('beta-email'), past = false, near = false;
+  bar.hidden = false;
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      var above = e.boundingClientRect.top < 0;
+      if (e.target === hero) past = !e.isIntersecting && above;
+      else near = e.isIntersecting || above;
+    });
+    bar.classList.toggle('on', past && !near);
+  });
+  io.observe(hero);
+  io.observe(inv);
+  bar.addEventListener('click', function (e) {
+    if (!email) return;
+    e.preventDefault();
+    email.focus({ preventScroll: true });
+    inv.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  });
 })();
 
 /* Waitlist configuration. After editing, run node scripts/configure-waitlist.mjs
