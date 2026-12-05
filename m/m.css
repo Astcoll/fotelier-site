@@ -735,3 +735,62 @@ main [id]{scroll-margin-top:64px}
 .strip li .sw,.app-tabs button,.hang img,.hero-join,.lbx-nav button{transition:transform .12s ease-out}
 .strip li:active .sw,.app-tabs button:active,.hang:active img,.hero-join:active,.lbx-nav button:active{transform:scale(.96)}
 }
+
+/* ---------- Phone refresh (2026-12-05). Phone-only; placed last so it overrides the blocks above. ---------- */
+/* Drying line: prints hang from pegs on a real line. While the section is in view, scrolling down pulls
+   the line sideways (m.js); the prints swing with the pull and the centred one is lit. */
+@media(max-width:767px){
+.s7 .fill{position:relative;display:block;flex:none}
+.s7 .fill::before{content:"";position:absolute;left:0;right:0;top:20px;height:2px;background:linear-gradient(90deg,rgba(236,233,226,.15),rgba(236,233,226,.55) 20%,rgba(236,233,226,.55) 80%,rgba(236,233,226,.15));box-shadow:0 3px 6px rgba(0,0,0,.5);pointer-events:none}
+.line,.js .s7 .line{--ph:min(46svh,380px);display:flex;align-items:flex-start;gap:28px;width:100%;margin:0;padding:38px calc(50vw - min(42vw,170px)) 48px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;background:none;animation:none}
+.line::-webkit-scrollbar{display:none}
+.hang{flex:none;width:min(84vw,calc(var(--ph) * var(--a)));height:auto;aspect-ratio:auto;scroll-snap-align:center;transform-origin:50% -18px;transform:rotate(calc(var(--tilt,0deg) + var(--sw,0) * 1deg));animation:none}
+.hang:nth-child(odd){--tilt:-1.4deg}.hang:nth-child(even){--tilt:1.2deg}
+.hang:nth-child(3),.hang:nth-child(4){grid-column:auto}
+.hang img{height:auto;box-shadow:0 18px 40px rgba(0,0,0,.55);transition:filter .35s}
+.js .hang:not(.on) img{filter:brightness(.45) saturate(.7)}
+.hang .peg{display:block;top:-24px}
+.hang::before{display:none}
+.hang::after{display:block;animation:none;left:50%;transform:translateX(-50%);top:calc(100% + 14px);color:var(--tx);opacity:0}
+.hang.on::after{opacity:1}
+.bc-line{left:auto;right:16px;top:auto;bottom:6px}
+.js .s7.pull{height:var(--pullh,auto)}
+.js .s7.pull>.stg{position:sticky;top:0;min-height:100svh;justify-content:center;padding-block:64px 24px}
+.js .s7.pull .line{scroll-snap-type:none}
+}
+@media(max-width:767px) and (prefers-reduced-motion:reduce){
+.hang{transform:none}
+.hang img{transition:none}
+}
+/* Less flat: big chapter marks, bigger headlines, and a colour rhythm down the page
+   (safelight glow on Looks, bright paper for the matting room, a safelight-red house rule, a glow behind the app). */
+@media(max-width:767px){
+.lead{justify-content:flex-start;height:auto;padding:64px var(--gut) 0}
+.lead::before{display:none}
+.lead span{display:flex;align-items:baseline;gap:10px;font:800 clamp(44px,15vw,72px)/.9 var(--fd);letter-spacing:-.045em;text-transform:none;color:transparent;-webkit-text-stroke:1.2px rgba(236,233,226,.42)}
+.lead b{font-weight:800;color:var(--ac);-webkit-text-stroke:0}
+h2{font-size:clamp(2.1rem,1.5rem + 3vw,2.7rem);line-height:.98;letter-spacing:-.035em}
+.scn:not(.s1)>.stg,.js .s7:not(.pull)>.stg{padding-top:14px}
+/* Looks: under the safelight */
+.lead:has(+#looks){background:radial-gradient(140% 120% at 50% 100%,rgba(240,80,58,.16),transparent 70%)}
+#looks{background:linear-gradient(rgba(240,80,58,.16),rgba(240,80,58,0) 75%)}
+/* App: the phone glows */
+.phone{position:relative;isolation:isolate}
+.phone::before{content:"";position:absolute;left:50%;top:44%;z-index:-1;width:130%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(240,80,58,.34),rgba(240,80,58,.08) 55%,transparent);pointer-events:none}
+/* Matting room: lights on, prints on paper */
+.lead:has(+#mats),#mats{background:#E9E3D6;color:#14130F}
+.lead:has(+#mats) span{-webkit-text-stroke-color:rgba(20,19,15,.45)}
+#mats{max-width:none;margin:0;padding-block:16px 56px}
+#mats .sub,#mats .note{color:#545049}
+#mats .mono{color:#5E5A52}
+#mats .frame{box-shadow:0 16px 34px rgba(20,19,15,.22)}
+#mats .exif{background:#14130F;color:#E9E3D6}
+/* House rule: a full safelight-red block */
+.lead:has(+#door),#door{background:var(--ac);color:#0D0D0C}
+.lead:has(+#door) span{-webkit-text-stroke-color:rgba(13,13,12,.55)}
+.lead:has(+#door) b{color:#0D0D0C}
+#door .door{background:#D9452F;box-shadow:none}
+#door .rule{color:#0D0D0C}
+#door .sub{color:#2B0F0A}
+#door>.stg{background:none;padding-top:14px}
+}

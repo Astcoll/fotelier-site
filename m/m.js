@@ -645,6 +645,55 @@
   });
 })();
 
+/* Drying line (2026-12-05): while the section is on screen, vertical scrolling pulls the line sideways
+   (the stage stays put), the prints swing on their pegs as it moves, and the centred print is lit.
+   Reduced motion: no pull and no swing; the line is a plain sideways swipe. */
+(function () {
+  'use strict';
+  var d = document, W = window, sec = d.getElementById('line'), line = sec && sec.querySelector('.line');
+  if (!line || !W.IntersectionObserver) return;
+  var hangs = Array.prototype.slice.call(line.querySelectorAll('.hang'));
+  var mqPull = matchMedia('(max-width: 767px) and (prefers-reduced-motion: no-preference)');
+  var raf = W.requestAnimationFrame.bind(W), loop = 0, seen = false, lastX = line.scrollLeft, ang = 0, vel = 0, on = -1;
+  function size() {
+    if (!mqPull.matches) { sec.classList.remove('pull'); sec.style.removeProperty('--pullh'); return; }
+    sec.classList.add('pull');
+    var travel = line.scrollWidth - line.clientWidth;
+    sec.style.setProperty('--pullh', (sec.firstElementChild.offsetHeight + travel * 1.1) + 'px');
+  }
+  function light() { // the print nearest the middle of the screen is lit
+    var mid = W.innerWidth / 2, best = 0, bd = 1e9;
+    hangs.forEach(function (h, i) { var r = h.getBoundingClientRect(), dd = Math.abs(r.left + r.width / 2 - mid); if (dd < bd) { bd = dd; best = i; } });
+    if (best !== on) { if (on > -1) hangs[on].classList.remove('on'); hangs[best].classList.add('on'); on = best; }
+  }
+  function frame() {
+    loop = 0;
+    if (mqPull.matches && sec.classList.contains('pull')) {
+      var r = sec.getBoundingClientRect(), range = sec.offsetHeight - sec.firstElementChild.offsetHeight;
+      var p = range > 0 ? Math.min(1, Math.max(0, -r.top / range)) : 0;
+      var x = p * (line.scrollWidth - line.clientWidth);
+      if (Math.abs(x - line.scrollLeft) > 0.5) line.scrollLeft = x;
+    }
+    var dx = line.scrollLeft - lastX; lastX = line.scrollLeft;
+    if (mqPull.matches) { // spring: the prints lag behind the pull, then settle
+      vel += (Math.max(-7, Math.min(7, -dx * 0.35)) - ang) * 0.12; vel *= 0.82; ang += vel;
+      if (Math.abs(ang) < 0.01 && Math.abs(vel) < 0.01) ang = vel = 0;
+      line.style.setProperty('--sw', ang.toFixed(2));
+    }
+    light();
+    if (seen) loop = raf(frame);
+  }
+  new IntersectionObserver(function (es) {
+    seen = es[0].isIntersecting;
+    if (seen && !loop) loop = raf(frame);
+  }).observe(sec);
+  size();
+  W.addEventListener('resize', size);
+  if (mqPull.addEventListener) mqPull.addEventListener('change', size);
+  hangs.forEach(function (h) { var im = h.querySelector('img'); if (!im.complete) im.addEventListener('load', size, { once: true }); });
+  light();
+})();
+
 /* Join bar: shows once the first screen's join button has scrolled away, hides at the form.
    Tapping it puts the cursor in the email field. */
 (function () {
